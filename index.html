@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Version 23 build -->
+<title>NETLit Master | High-Yield Curriculum</title>
+    <style>
+        :root {
+            --primary: #1e293b;
+            --accent: #d97706;
+            --accent-light: #fef3c7;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #334155;
+            --text-light: #64748b;
+            --success: #059669;
+            --info: #0ea5e9;
+            --danger: #e11d48;
+            --sidebar-width: 260px;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+
+        aside {
+            width: var(--sidebar-width); background: var(--primary); color: white;
+            display: flex; flex-direction: column; position: fixed; height: 100vh;
+            transition: transform 0.3s ease; z-index: 100;
+        }
+        .logo { padding: 2rem; font-size: 1.5rem; font-weight: bold; border-bottom: 1px solid #334155; color: var(--accent); }
+        nav { flex: 1; padding: 1rem 0; }
+        nav div { padding: 1rem 2rem; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 10px; }
+        nav div:hover { background: #334155; }
+        nav div.active { background: var(--accent); color: white; }
+
+        main { margin-left: var(--sidebar-width); flex: 1; padding: 2rem; max-width: 1200px; position: relative; }
+        
+        .search-container { margin-bottom: 2rem; position: sticky; top: 0; z-index: 50; }
+        .search-input { 
+            width: 100%; padding: 1rem 1.5rem; border-radius: 12px; border: 1px solid #e2e8f0; 
+            box-shadow: var(--shadow); font-size: 1rem; outline: none; transition: 0.2s;
+        }
+
+        .screen { display: none; animation: fadeIn 0.3s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .stat-card { background: var(--card); padding: 1.5rem; border-radius: 12px; box-shadow: var(--shadow); border-left: 4px solid var(--accent); }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
+        .book-card, .chapter-card, .search-result-card {
+            background: var(--card); border-radius: 12px; padding: 1.5rem; box-shadow: var(--shadow);
+            cursor: pointer; transition: transform 0.2s; border: 1px solid #e2e8f0;
+        }
+        .book-card:hover, .chapter-card:hover, .search-result-card:hover { transform: translateY(-5px); border-color: var(--accent); }
+        .search-result-card small { display: block; margin-top: 8px; color: var(--accent); font-weight: bold; text-transform: uppercase; font-size: 0.7rem; border-top: 1px solid #f1f5f9; padding-top: 5px; }
+
+        .section-block { margin-bottom: 3rem; }
+        .section-title { font-size: 1.3rem; color: var(--primary); margin-bottom: 1.2rem; font-weight: bold; text-transform: uppercase; border-left: 5px solid var(--accent); padding-left: 15px; }
+        
+        .timeline-container { border-left: 3px solid var(--accent); margin-left: 10px; padding-left: 20px; }
+        .timeline-card { background: white; padding: 1rem; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 1rem; position: relative; }
+        .timeline-card::before { content: ""; position: absolute; left: -27px; top: 18px; width: 12px; height: 12px; background: var(--accent); border-radius: 50%; }
+
+        .author-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; }
+        .author-card { background: #f1f5f9; padding: 1.2rem; border-radius: 10px; border-top: 4px solid var(--primary); }
+
+        .works-table { width: 100%; border-collapse: collapse; margin-top: 10px; background: white; }
+        .works-table th, .works-table td { text-align: left; padding: 12px; border: 1px solid #e2e8f0; }
+        .works-table th { background: #f8fafc; }
+
+        .exam-box { background: #ecfdf5; border-left: 5px solid var(--success); padding: 1.5rem; border-radius: 8px; margin-bottom: 1rem; }
+        .revision-card-body { background: #eff6ff; border: 1px dashed var(--info); padding: 1.5rem; border-radius: 12px; }
+        .memory-box { background: var(--accent-light); padding: 1.5rem; border-radius: 12px; color: #92400e; font-weight: 500; border-left: 5px solid var(--accent); }
+
+        .tracker-container { background: var(--primary); color: white; padding: 1.5rem; border-radius: 12px; margin-bottom: 2rem; display: flex; justify-content: space-around; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .tracker-item { display: flex; align-items: center; gap: 8px; font-weight: 600; opacity: 0.2; transition: 0.3s; }
+        .tracker-item.done { opacity: 1; color: #4ade80; }
+
+        .btn { padding: 0.8rem 1.5rem; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.2s; }
+        .btn-task { background: var(--primary); color: white; margin-top: 10px; width: 100%; }
+        .btn-task:disabled { background: var(--success); opacity: 0.8; cursor: default; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { opacity: 0.85; }
+        .feature-tag { background: var(--accent-light); color: #92400e; padding: 4px 12px; border-radius: 20px; font-size: 0.83rem; font-weight: 600; display: inline-block; }
+        .key-features-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+        .memory-trick { background: var(--accent-light); border-left: 5px solid var(--accent); padding: 1rem; border-radius: 8px; color: #92400e; font-weight: 600; margin-bottom: 0.5rem; }
+        .quick-rev { background: #eff6ff; border: 1px dashed var(--info); padding: 1.2rem; border-radius: 12px; font-weight: 500; line-height: 1.8; }
+        .diff-label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 6px; display: block; }
+
+        .embedded-module { background: #f8fafc; border: 1px solid #e2e8f0; padding: 1.5rem; border-radius: 12px; margin-top: 1rem; }
+        .quiz-option { 
+            display: block; width: 100%; padding: 1rem; margin: 0.5rem 0; 
+            border: 1px solid #cbd5e1; border-radius: 8px; text-align: left; background: white; cursor: pointer;
+        }
+        .quiz-option.correct { background: #dcfce7 !important; border-color: var(--success) !important; color: #065f46; font-weight: bold;}
+        .quiz-option.wrong { background: #fee2e2 !important; border-color: #ef4444 !important; color: #991b1b;}
+        .explanation-text { display: none; margin-top: 8px; font-size: 0.9rem; color: var(--info); font-style: italic; }
+
+        .quiz-summary-box { display: none; margin-top: 2rem; padding: 2rem; border-radius: 12px; background: white; border: 2px solid #e2e8f0; text-align: center; }
+        .result-stat { font-size: 1.1rem; margin-bottom: 5px; font-weight: 600; }
+        .result-perc { font-size: 2.5rem; font-weight: 800; color: var(--primary); margin: 10px 0; }
+
+        @media (max-width: 768px) { aside { transform: translateX(-100%); } main { margin-left: 0; } }
+    </style>
+</head>
+<body>
+
+    <aside>
+        <div class="logo">NETLit Master</div>
+        <nav>
+            <div onclick="showScreen('dashboard')" class="nav-item active" id="nav-dashboard">📊 Dashboard</div>
+            <div onclick="showScreen('books')" class="nav-item" id="nav-books">📚 Library</div>
+            <div onclick="showScreen('revision-view')" class="nav-item" id="nav-revision-view">🚀 Revision</div>
+            <div onclick="showScreen('progress')" class="nav-item" id="nav-progress">📈 Progress</div>
+        </nav>
+    </aside>
+
+    <main>
+        <div class="search-container">
+            <input type="text" id="global-search" class="search-input" placeholder="Search authors, works, or concepts..." oninput="handleSearch(this.value)">
+        </div>
+
+        <section id="dashboard" class="screen active">
+            <div class="stats-grid">
+                <div class="stat-card"><h3>Scholar XP</h3><p id="stat-xp">0</p></div>
+                <div class="stat-card"><h3>Mastered</h3><p id="stat-chapters">0</p></div>
+            </div>
+            <div class="book-card" onclick="showScreen('books')"><h3>📚 Open Full Pillars</h3><p id="dash-count">23 Chapters ready.</p></div>
+        </section>
+
+        <section id="search-results-view" class="screen">
+            <div class="grid" id="search-results-grid"></div>
+        </section>
+
+        <section id="books" class="screen">
+            <h1>Subject Library</h1>
+            <div class="grid" id="books-grid" style="margin-top: 1.5rem;"></div>
+        </section>
+
+        <section id="chapters" class="screen">
+            <button class="btn btn-primary" onclick="showScreen('books')">← Pillars</button>
+            <h1 id="book-title" style="margin-top: 1.5rem;"></h1>
+            <div class="grid" id="chapters-grid" style="margin-top: 1.5rem;"></div>
+        </section>
+
+        <section id="reader" class="screen">
+            <button class="btn btn-primary" onclick="showScreen('chapters')" style="margin-bottom: 1.5rem;">← Exit</button>
+            <div class="tracker-container">
+                <div id="track-read" class="tracker-item">📖 Notes</div>
+                <div id="track-quiz" class="tracker-item">✏️ Quiz Pass</div>
+            </div>
+            <div id="dynamic-chapter-content"></div>
+        </section>
+
+        <section id="revision-view" class="screen">
+            <h1>🚀 Exam Revision Feed</h1>
+            <div id="revision-container" style="margin-top: 2rem;"></div>
+        </section>
+
+        <section id="progress" class="screen">
+            <h1>Analytics</h1>
+            <div class="content-body" style="margin-top: 1rem;">
+                <p>Mastery XP: <span id="prog-xp">0</span></p>
+                <div style="width: 100%; background: #e2e8f0; height: 15px; border-radius: 8px; margin: 10px 0;"><div id="xp-progress" style="width: 0%; background: var(--accent); height: 100%; border-radius: 8px;"></div></div>
+                <ul id="completed-list" style="margin-top:1rem; list-style:none;"></ul>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // --- CORE DATASET ---
+        const chapterData = {
+            // BOOK 1
+            "sc": {
+                "chapterTitle": "Scottish Chaucerians",
+                "overview": "The Scottish Chaucerians were a group of fifteenth- and early sixteenth-century Scottish poets strongly influenced by Geoffrey Chaucer. Known as the Makars, they adapted Chaucerian forms and themes while creating a distinctive Scottish literary tradition.",
+                "historicalBackground": "Following Chaucer's influence in England, Scottish poets developed a vibrant literary culture during the reigns of James I, James IV, and James V. Their works blended medieval allegory, courtly love, satire, and national identity.",
+                "chronology": ["1424: The Kingis Quair composed by James I", "1460s: Robert Henryson active", "1500s: William Dunbar flourishes at court", "1513: Gavin Douglas completes Eneados"],
+                "keyFeatures": ["Chaucerian influence", "Use of Scots language", "Court poetry", "Allegory", "Dream visions", "Moral instruction"],
+                "majorAuthors": [{"name": "James I", "contribution": "Author of The Kingis Quair"}, {"name": "Robert Henryson", "contribution": "Moral and narrative poetry"}, {"name": "William Dunbar", "contribution": "Greatest Scottish Makar"}, {"name": "Gavin Douglas", "contribution": "Translator of Virgil's Aeneid"}],
+                "importantWorks": [{"author": "James I", "works": ["The Kingis Quair"]}, {"author": "Robert Henryson", "works": ["The Testament of Cresseid"]}, {"author": "William Dunbar", "works": ["The Thrissil and the Rois", "Lament for the Makaris"]}, {"author": "Gavin Douglas", "works": ["Eneados"]}],
+                "ugcNetPoints": ["Makar = Scottish poet", "James I wrote The Kingis Quair in prison", "Henryson wrote The Testament of Cresseid — adds leprosy to Cresseid", "William Dunbar is the greatest Scottish Makar", "Gavin Douglas translated Virgil's Aeneid"],
+                "quickRevision": ["Makars", "James I", "Henryson", "Dunbar", "Douglas"],
+                "memoryTricks": ["JHDD = James, Henryson, Dunbar, Douglas"],
+                "mcqs": {
+                    "easy": [{"question": "What term is used for a Scottish poet of this period?", "options": ["Makar", "Bard", "Troubadour", "Scald"], "answer": "Makar", "explanation": "Makar is the Scots term for a poet, used for the Scottish Chaucerians."}, {"question": "Who wrote The Kingis Quair?", "options": ["James I", "William Dunbar", "Robert Henryson", "Gavin Douglas"], "answer": "James I", "explanation": "James I of Scotland wrote The Kingis Quair during his imprisonment in England."}],
+                    "medium": [{"question": "Which Scottish Chaucerian is known for The Testament of Cresseid?", "options": ["Robert Henryson", "William Dunbar", "Gavin Douglas", "James I"], "answer": "Robert Henryson", "explanation": "Henryson wrote The Testament of Cresseid as a continuation of Chaucer's Troilus and Criseyde."}],
+                    "hard": [{"question": "Which Scottish Makar translated Virgil's Aeneid into Scots?", "options": ["Gavin Douglas", "William Dunbar", "Robert Henryson", "James I"], "answer": "Gavin Douglas", "explanation": "Gavin Douglas completed his Eneados, a translation of the Aeneid, in 1513."}]
+                }
+            },
+
+            "uw": {
+                "chapterTitle": "The University Wits",
+                "overview": "The University Wits were a group of late sixteenth-century English playwrights educated at Oxford or Cambridge who helped establish Elizabethan drama before Shakespeare. They transformed English theatre through blank verse, classical learning, and innovative dramatic techniques.",
+                "historicalBackground": "The University Wits bridged the gap between medieval drama and the mature Elizabethan stage. Their energy, learning, and experimentation created the theatrical infrastructure Shakespeare would later inherit.",
+                "chronology": ["1580s: Rise of University Wits", "1587: Marlowe's Tamburlaine performed", "1590s: Dominance of Elizabethan drama", "1593: Marlowe dies"],
+                "keyFeatures": ["Blank verse drama", "Classical learning", "Heroic protagonists", "Rhetorical grandeur", "Public theatre tradition"],
+                "majorAuthors": [{"name": "Christopher Marlowe", "contribution": "Greatest University Wit"}, {"name": "Thomas Kyd", "contribution": "Inventor of revenge tragedy"}, {"name": "Robert Greene", "contribution": "Pamphleteer and dramatist"}, {"name": "John Lyly", "contribution": "Euphuistic prose and comedy"}, {"name": "George Peele", "contribution": "Dramatist and poet"}, {"name": "Thomas Lodge", "contribution": "Rosalynde — source for As You Like It"}],
+                "importantWorks": [{"author": "Christopher Marlowe", "works": ["Doctor Faustus", "Tamburlaine", "Edward II"]}, {"author": "Thomas Kyd", "works": ["The Spanish Tragedy"]}, {"author": "Thomas Lodge", "works": ["Rosalynde"]}],
+                "ugcNetPoints": ["Marlowe is the greatest University Wit", "Kyd wrote The Spanish Tragedy — founded revenge tragedy", "Lyly is associated with Euphuism", "Shakespeare was NOT a University Wit", "Lodge's Rosalynde was Shakespeare's source for As You Like It"],
+                "quickRevision": ["Marlowe", "Kyd", "Greene", "Lyly", "Peele", "Lodge"],
+                "memoryTricks": ["MKGLPl = Marlowe, Kyd, Greene, Lyly, Peele, Lodge"],
+                "mcqs": {
+                    "easy": [{"question": "Who is considered the greatest University Wit?", "options": ["Christopher Marlowe", "Thomas Kyd", "Robert Greene", "John Lyly"], "answer": "Christopher Marlowe", "explanation": "Marlowe is universally considered the greatest of the University Wits."}, {"question": "Who wrote The Spanish Tragedy?", "options": ["Thomas Kyd", "Christopher Marlowe", "Robert Greene", "George Peele"], "answer": "Thomas Kyd", "explanation": "Kyd's Spanish Tragedy founded the Elizabethan revenge tragedy tradition."}],
+                    "medium": [{"question": "Which University Wit is associated with Euphuism?", "options": ["John Lyly", "Thomas Kyd", "Christopher Marlowe", "Thomas Lodge"], "answer": "John Lyly", "explanation": "John Lyly's prose style known as Euphuism was highly ornate and influential."}, {"question": "Which Lodge work was Shakespeare's source for As You Like It?", "options": ["Rosalynde", "Euphues", "Menaphon", "Perkin Warbeck"], "answer": "Rosalynde", "explanation": "Lodge's prose romance Rosalynde directly inspired Shakespeare's As You Like It."}],
+                    "hard": [{"question": "Which statement about the University Wits is correct?", "options": ["Shakespeare was not a University Wit", "Kyd studied at Cambridge", "Marlowe wrote The Spanish Tragedy", "Greene was the greatest Wit"], "answer": "Shakespeare was not a University Wit", "explanation": "Shakespeare did not attend Oxford or Cambridge, so he is excluded from the University Wits."}]
+                }
+            },
+
+            "mp": {
+                "chapterTitle": "The Metaphysical Poets",
+                "overview": "The Metaphysical Poets were a seventeenth-century group known for intellectual complexity, wit, paradox, and extended metaphysical conceits. They combined emotional intensity with philosophical argument in innovative verse forms.",
+                "historicalBackground": "The term was popularized by Samuel Johnson in his Lives of the Poets (1779). The poets drew on theology, science, and philosophy to produce verse of remarkable complexity and range.",
+                "chronology": ["1590s: Donne begins writing", "1633: Donne's poems published posthumously", "1650s: Metaphysical influence at its peak", "1779: Samuel Johnson popularizes the term"],
+                "keyFeatures": ["Metaphysical conceits", "Intellectual wit", "Paradox and ambiguity", "Discordia concors", "Blend of emotion and argument", "Colloquial and dramatic voice"],
+                "majorAuthors": [{"name": "John Donne", "contribution": "Founder of the movement"}, {"name": "George Herbert", "contribution": "Religious devotional poetry"}, {"name": "Andrew Marvell", "contribution": "Political and love poetry"}, {"name": "Henry Vaughan", "contribution": "Mystical and religious verse"}],
+                "importantWorks": [{"author": "John Donne", "works": ["The Flea", "A Valediction: Forbidding Mourning", "Holy Sonnets"]}, {"author": "George Herbert", "works": ["The Temple"]}, {"author": "Andrew Marvell", "works": ["To His Coy Mistress"]}],
+                "ugcNetPoints": ["Founder: John Donne", "Metaphysical Conceit is the defining device", "Discordia Concors = yoking of unlike ideas", "Samuel Johnson coined the term in Lives of the Poets (1779)", "T.S. Eliot revived interest in Metaphysical poets"],
+                "quickRevision": ["Donne", "Conceit", "Wit", "Paradox", "Discordia Concors"],
+                "memoryTricks": ["DHMV = Donne, Herbert, Marvell, Vaughan"],
+                "mcqs": {
+                    "easy": [{"question": "Who is the founder of the Metaphysical Poets?", "options": ["John Donne", "George Herbert", "Andrew Marvell", "Henry Vaughan"], "answer": "John Donne", "explanation": "John Donne is regarded as the founder of the Metaphysical movement."}, {"question": "What term describes the Metaphysical device of yoking unlike ideas?", "options": ["Discordia Concors", "Carpe Diem", "In Medias Res", "Euphuism"], "answer": "Discordia Concors", "explanation": "Discordia Concors, coined by Samuel Johnson, describes the striking combination of dissimilar ideas."}],
+                    "medium": [{"question": "Who popularized the term Metaphysical Poets?", "options": ["Samuel Johnson", "T.S. Eliot", "John Dryden", "William Hazlitt"], "answer": "Samuel Johnson", "explanation": "Samuel Johnson used and popularized the term in his Lives of the Poets (1779)."}, {"question": "Which Marvell poem is a celebrated example of Metaphysical love poetry?", "options": ["To His Coy Mistress", "The Flea", "The Temple", "Holy Sonnets"], "answer": "To His Coy Mistress", "explanation": "To His Coy Mistress is Marvell's most celebrated Metaphysical poem."}],
+                    "hard": [{"question": "Which twentieth-century poet was instrumental in reviving critical interest in the Metaphysical Poets?", "options": ["T.S. Eliot", "Ezra Pound", "W.B. Yeats", "W.H. Auden"], "answer": "T.S. Eliot", "explanation": "T.S. Eliot's 1921 essay The Metaphysical Poets significantly revived their critical reputation."}]
+                }
+            },
+
+            "cp": {
+                "chapterTitle": "The Cavalier Poets",
+                "overview": "The Cavalier Poets were Royalist poets who supported King Charles I during the English Civil War. Influenced by Ben Jonson, they celebrated loyalty, love, friendship, wit, and the Carpe Diem philosophy with grace and polish.",
+                "historicalBackground": "The Cavalier Poets flourished in the court of Charles I before the English Civil War disrupted the courtly culture that had nurtured them. Their poetry reflects a world of elegance, love, and political loyalty under threat.",
+                "chronology": ["1620s–1640s: Cavalier poetry at its height", "1640s: English Civil War begins", "1649: Execution of Charles I"],
+                "keyFeatures": ["Carpe Diem philosophy", "Royalist loyalty", "Wit and elegance", "Love lyrics", "Influence of Ben Jonson", "Classical forms"],
+                "majorAuthors": [{"name": "Robert Herrick", "contribution": "Greatest Cavalier poet"}, {"name": "Richard Lovelace", "contribution": "Royalist lyric poet"}, {"name": "Thomas Carew", "contribution": "Courtly verse"}, {"name": "Sir John Suckling", "contribution": "Light lyrical poetry"}],
+                "importantWorks": [{"author": "Robert Herrick", "works": ["Hesperides", "To the Virgins, to Make Much of Time"]}, {"author": "Richard Lovelace", "works": ["To Althea, from Prison", "To Lucasta, Going to the Wars"]}],
+                "ugcNetPoints": ["Carpe Diem is central theme", "Royalist supporters of Charles I", "Followers of Ben Jonson", "Herrick is the greatest Cavalier poet", "Lovelace wrote To Althea, from Prison"],
+                "quickRevision": ["Herrick", "Lovelace", "Carew", "Suckling", "Carpe Diem"],
+                "memoryTricks": ["HLCS = Herrick, Lovelace, Carew, Suckling"],
+                "mcqs": {
+                    "easy": [{"question": "Which philosophical theme is central to Cavalier poetry?", "options": ["Carpe Diem", "Memento Mori", "Ubi Sunt", "In Medias Res"], "answer": "Carpe Diem", "explanation": "Carpe Diem — seize the day — is the defining philosophy of Cavalier poetry."}, {"question": "Who is considered the greatest Cavalier poet?", "options": ["Robert Herrick", "Richard Lovelace", "Thomas Carew", "John Suckling"], "answer": "Robert Herrick", "explanation": "Robert Herrick is universally recognized as the greatest of the Cavalier poets."}],
+                    "medium": [{"question": "Which Lovelace poem was written from prison?", "options": ["To Althea, from Prison", "To Lucasta, Going to the Wars", "Hesperides", "To the Virgins"], "answer": "To Althea, from Prison", "explanation": "Lovelace wrote To Althea, from Prison during his imprisonment for Royalist activities."}, {"question": "The Cavalier Poets were mainly influenced by which predecessor?", "options": ["Ben Jonson", "John Donne", "Edmund Spenser", "Philip Sidney"], "answer": "Ben Jonson", "explanation": "The Cavalier Poets followed Ben Jonson's classical ideals of order and elegance."}],
+                    "hard": [{"question": "Robert Herrick's collection Hesperides belongs to which poetic tradition?", "options": ["Classical lyric and Carpe Diem", "Metaphysical conceit", "Puritan allegory", "Gothic romance"], "answer": "Classical lyric and Carpe Diem", "explanation": "Hesperides exemplifies the classical lyric and Carpe Diem tradition of the Cavalier Poets."}]
+                }
+            },
+
+            "sb": {
+                "chapterTitle": "Sons of Ben",
+                "overview": "The Sons of Ben were followers and admirers of Ben Jonson who imitated his classical ideals, literary restraint, and polished style. They gathered around Jonson and promoted order, wit, and classical learning.",
+                "historicalBackground": "The group gathered around Jonson at the Apollo Room of the Devil Tavern in London. They represented a classically oriented counterpart to the more extravagant Metaphysical tradition.",
+                "chronology": ["1610s–1630s: Sons of Ben gather around Jonson", "1623: Jonson's Works published", "1637: Jonson dies"],
+                "keyFeatures": ["Classical restraint", "Wit and polish", "Lyric elegance", "Jonson's literary authority", "Tavern meetings"],
+                "majorAuthors": [{"name": "Ben Jonson", "contribution": "Leader and literary model"}, {"name": "Richard Brome", "contribution": "Jonson's former servant and disciple"}, {"name": "Thomas Randolph", "contribution": "Dramatist and lyric poet"}, {"name": "William Davenant", "contribution": "Poet and playwright"}],
+                "importantWorks": [{"author": "Ben Jonson", "works": ["The Alchemist", "Volpone", "The Forest"]}],
+                "ugcNetPoints": ["Met at Apollo Room, Devil Tavern", "Followers of Ben Jonson", "Classical ideals and restraint", "Richard Brome was Jonson's servant"],
+                "quickRevision": ["Jonson", "Brome", "Randolph", "Davenant", "Apollo Room"],
+                "memoryTricks": ["BRD = Brome, Randolph, Davenant — sons of Ben"],
+                "mcqs": {
+                    "easy": [{"question": "Where did the Sons of Ben gather?", "options": ["Apollo Room, Devil Tavern", "Kit-Cat Club", "Mermaid Tavern", "Scriblerus Club"], "answer": "Apollo Room, Devil Tavern", "explanation": "The Sons of Ben met at the Apollo Room of the Devil Tavern in London."}, {"question": "Who was the Sons of Ben's literary leader?", "options": ["Ben Jonson", "Richard Brome", "Thomas Randolph", "William Davenant"], "answer": "Ben Jonson", "explanation": "Ben Jonson was the central figure and literary model for the Sons of Ben."}],
+                    "medium": [{"question": "What was Richard Brome's relationship to Ben Jonson?", "options": ["His former servant", "His brother", "His university rival", "His publisher"], "answer": "His former servant", "explanation": "Richard Brome was Jonson's former servant who became a dramatist in the Jonsonian tradition."}, {"question": "Which Jonson play is a celebrated satirical comedy associated with his circle?", "options": ["Volpone", "The Spanish Tragedy", "Doctor Faustus", "The Alchemist"], "answer": "Volpone", "explanation": "Volpone is one of Jonson's greatest satirical comedies, admired by his Sons."}],
+                    "hard": [{"question": "The Sons of Ben represented a classical counterpart to which rival poetic movement?", "options": ["The Metaphysical Poets", "The Cavalier Poets", "The University Wits", "The Pre-Raphaelites"], "answer": "The Metaphysical Poets", "explanation": "The Sons of Ben's classical restraint contrasted with the intellectual extravagance of the Metaphysical Poets."}]
+                }
+            },
+            
+
+            // BOOK 2
+            "realism": {
+                "chapterTitle": "Realism",
+                "overview": "Realism is a nineteenth-century literary movement that sought to represent life faithfully and objectively. Emerging as a reaction against Romanticism, Realism focuses on ordinary people, everyday experiences, and social realities rather than heroic adventures, idealized characters, or supernatural events. Realist writers attempted to present life as it actually exists, emphasizing accuracy, plausibility, and psychological depth.",
+                "historicalBackground": "Realism emerged in Europe during the nineteenth century in response to industrialization, urbanization, and social transformation. Writers became interested in depicting the lives of ordinary people and exposing social inequalities. The movement flourished in France, Russia, England, and later America. It paved the way for Naturalism and influenced modern fiction.",
+                "chronology": ["1830s–1840s: Early realist tendencies appear in Europe", "1857: Flaubert publishes Madame Bovary", "1869: Tolstoy publishes War and Peace", "1870s–1890s: Realism becomes dominant literary mode", "Late 19th century: Naturalism develops from Realism"],
+                "keyFeatures": ["Faithful representation of reality", "Ordinary characters", "Everyday settings", "Detailed description", "Psychological realism", "Social criticism", "Rejection of Romantic idealization"],
+                "majorAuthors": [{"name": "Henrik Ibsen", "contribution": "Father of Realism"}, {"name": "Gustave Flaubert", "contribution": "French realist novelist"}, {"name": "Leo Tolstoy", "contribution": "Russian realist master"}, {"name": "Honoré de Balzac", "contribution": "Detailed portrayal of French society"}, {"name": "George Eliot", "contribution": "Psychological realism"}, {"name": "Charles Dickens", "contribution": "Social realism"}],
+                "importantWorks": [{"author": "Gustave Flaubert", "works": ["Madame Bovary"]}, {"author": "Leo Tolstoy", "works": ["War and Peace"]}, {"author": "Honoré de Balzac", "works": ["La Comédie Humaine"]}, {"author": "George Eliot", "works": ["Middlemarch"]}, {"author": "Charles Dickens", "works": ["Great Expectations", "Oliver Twist"]}],
+                "ugcNetPoints": ["Henrik Ibsen is called the Father of Realism", "Realism reacted against Romanticism", "Focus on middle and lower classes", "Madame Bovary is a landmark realist novel", "Realism influenced Naturalism"],
+                "quickRevision": ["Father: Henrik Ibsen", "Reaction against Romanticism", "Ordinary life", "Social issues", "Detailed description"],
+                "memoryTricks": ["REAL = Reality, Everyday life, Accuracy, Life-like characters"],
+                "flashcards": [{"front": "Who is called the Father of Realism?", "back": "Henrik Ibsen"}, {"front": "Which movement did Realism oppose?", "back": "Romanticism"}, {"front": "Who wrote Madame Bovary?", "back": "Gustave Flaubert"}, {"front": "Which Russian novelist wrote War and Peace?", "back": "Leo Tolstoy"}, {"front": "Who wrote Middlemarch?", "back": "George Eliot"}, {"front": "Which movement developed from Realism?", "back": "Naturalism"}, {"front": "Who created La Comédie Humaine?", "back": "Honoré de Balzac"}, {"front": "What is the primary aim of Realism?", "back": "Faithful representation of life"}],
+                "mcqs": {
+                    "easy": [{"question": "Who is called the Father of Realism?", "options": ["Henrik Ibsen", "Émile Zola", "Oscar Wilde", "Ezra Pound"], "answer": "Henrik Ibsen", "explanation": "Henrik Ibsen is widely recognized as the Father of Realism."}, {"question": "Realism emerged as a reaction against:", "options": ["Romanticism", "Classicism", "Modernism", "Symbolism"], "answer": "Romanticism", "explanation": "Realism rejected Romantic idealization."}],
+                    "medium": [{"question": "Who wrote Madame Bovary?", "options": ["Flaubert", "Tolstoy", "Balzac", "Dickens"], "answer": "Flaubert", "explanation": "Madame Bovary is Flaubert's masterpiece."}],
+                    "hard": [{"question": "Which work is associated with Balzac?", "options": ["La Comédie Humaine", "Middlemarch", "War and Peace", "Sister Carrie"], "answer": "La Comédie Humaine", "explanation": "Balzac's series depicts French society."}]
+                }
+            },
+
+            "naturalism": {
+                "chapterTitle": "Naturalism",
+                "overview": "Naturalism is an extension of Realism that emerged in the late nineteenth century. Influenced by scientific theories, especially Darwinism, Naturalist writers believed that human beings are shaped and controlled by heredity, environment, and social conditions. Naturalist literature often portrays life as harsh, deterministic, and governed by forces beyond individual control.",
+                "historicalBackground": "Naturalism developed in France during the late nineteenth century. It was influenced by Charles Darwin's theory of evolution, scientific positivism, and social determinism. Naturalist writers sought to study human beings with the same objectivity that scientists applied to nature.",
+                "chronology": ["1859: Darwin publishes Origin of Species", "1870s: Naturalist ideas emerge in France", "1885: Zola publishes Germinal", "1890s: Naturalism spreads to America", "Early 20th century: Naturalism influences modern fiction"],
+                "keyFeatures": ["Determinism", "Scientific observation", "Objectivity", "Environmental influence", "Heredity", "Pessimism", "Working-class focus"],
+                "majorAuthors": [{"name": "Émile Zola", "contribution": "Father of Naturalism"}, {"name": "Stephen Crane", "contribution": "American Naturalist writer"}, {"name": "Theodore Dreiser", "contribution": "Social determinism"}, {"name": "Jack London", "contribution": "Adventure and naturalistic themes"}, {"name": "Frank Norris", "contribution": "American Naturalism"}, {"name": "Edith Wharton", "contribution": "Naturalistic social fiction"}],
+                "importantWorks": [{"author": "Émile Zola", "works": ["Germinal"]}, {"author": "Stephen Crane", "works": ["Maggie: A Girl of the Streets"]}, {"author": "Theodore Dreiser", "works": ["Sister Carrie"]}, {"author": "Jack London", "works": ["The Call of the Wild"]}],
+                "ugcNetPoints": ["Émile Zola is the Father of Naturalism", "Naturalism is influenced by Darwinism", "Environment and heredity determine behavior", "Naturalism developed from Realism", "Determinism is a central concept"],
+                "quickRevision": ["Father: Émile Zola", "Darwinism", "Determinism", "Environment", "Heredity"],
+                "memoryTricks": ["NATURE CONTROLS NATURALISM"],
+                "flashcards": [{"front": "Who is the Father of Naturalism?", "back": "Émile Zola"}, {"front": "Which scientific theory influenced Naturalism?", "back": "Darwinism"}, {"front": "Who wrote Germinal?", "back": "Émile Zola"}, {"front": "What is the key concept of Naturalism?", "back": "Determinism"}, {"front": "Who wrote Sister Carrie?", "back": "Theodore Dreiser"}, {"front": "Which movement preceded Naturalism?", "back": "Realism"}, {"front": "What shapes human behavior in Naturalism?", "back": "Heredity and environment"}, {"front": "Who wrote Maggie: A Girl of the Streets?", "back": "Stephen Crane"}],
+                "mcqs": {
+                    "easy": [{"question": "Who is called the Father of Naturalism?", "options": ["Émile Zola", "Henrik Ibsen", "Oscar Wilde", "Baudelaire"], "answer": "Émile Zola", "explanation": "Zola is universally recognized as the founder of Naturalism."}, {"question": "Naturalism developed from:", "options": ["Realism", "Romanticism", "Classicism", "Modernism"], "answer": "Realism", "explanation": "Naturalism is considered a more scientific form of Realism."}],
+                    "medium": [{"question": "Which theory strongly influenced Naturalism?", "options": ["Darwinism", "Marxism", "Freudianism", "Structuralism"], "answer": "Darwinism", "explanation": "Darwin's theory of evolution deeply influenced Naturalist writers."}],
+                    "hard": [{"question": "Who wrote Sister Carrie?", "options": ["Theodore Dreiser", "Stephen Crane", "Jack London", "Frank Norris"], "answer": "Theodore Dreiser", "explanation": "Sister Carrie is a classic Naturalist novel."}]
+                }
+            },
+
+            "symbolism": {
+                "chapterTitle": "Symbolism",
+                "overview": "Symbolism was a late nineteenth-century literary and artistic movement that originated in France and Belgium as a reaction against Realism and Naturalism. Symbolist writers sought to represent deeper truths, emotions, and spiritual realities through symbols, metaphors, and suggestive imagery rather than direct description.",
+                "historicalBackground": "The movement emerged in France during the 1880s. Influenced by Romanticism, mysticism, and Edgar Allan Poe, Symbolists believed art should suggest rather than state. Their ideas later influenced Modernism, Imagism, Surrealism, and twentieth-century poetry.",
+                "chronology": ["1857: Baudelaire publishes Les Fleurs du mal", "1880s: Symbolist movement gains prominence", "1886: Jean Moréas publishes Symbolist Manifesto", "1899: Arthur Symons publishes The Symbolist Movement in Literature", "Early 20th century: Symbolism influences Modernism"],
+                "keyFeatures": ["Suggestive expression", "Use of symbols", "Mysticism", "Subjectivity", "Spiritual exploration", "Musicality of language", "Multiple interpretations"],
+                "majorAuthors": [{"name": "Charles Baudelaire", "contribution": "Father of Symbolism"}, {"name": "Stéphane Mallarmé", "contribution": "Master of symbolic poetry"}, {"name": "Arthur Rimbaud", "contribution": "Visionary Symbolist poet"}, {"name": "Paul Verlaine", "contribution": "Musicality and symbolism"}, {"name": "Arthur Symons", "contribution": "Introduced Symbolism to English criticism"}],
+                "importantWorks": [{"author": "Charles Baudelaire", "works": ["Les Fleurs du mal"]}, {"author": "Arthur Symons", "works": ["The Symbolist Movement in Literature"]}, {"author": "Arthur Rimbaud", "works": ["A Season in Hell"]}],
+                "ugcNetPoints": ["Baudelaire is Father of Symbolism", "Reaction against Realism and Naturalism", "Jean Moréas wrote Symbolist Manifesto", "Arthur Symons popularized Symbolism in English"],
+                "quickRevision": ["France", "Baudelaire", "Symbols", "Mysticism", "Suggestion"],
+                "memoryTricks": ["SYMBOL = Suggest Meaning Beyond Ordinary Language"],
+                "mcqs": {
+                    "easy": [{"question": "Who is the Father of Symbolism?", "options": ["Charles Baudelaire", "Stéphane Mallarmé", "Arthur Rimbaud", "Paul Verlaine"], "answer": "Charles Baudelaire", "explanation": "Baudelaire is regarded as the father of Symbolism."}, {"question": "Where did Symbolism originate?", "options": ["France", "Germany", "England", "Russia"], "answer": "France", "explanation": "Symbolism emerged in France during the 1880s."}],
+                    "medium": [{"question": "Who wrote the Symbolist Manifesto?", "options": ["Jean Moréas", "Baudelaire", "Rimbaud", "Verlaine"], "answer": "Jean Moréas", "explanation": "Jean Moréas published the Symbolist Manifesto in 1886."}],
+                    "hard": [{"question": "Who introduced Symbolism to English literary criticism?", "options": ["Arthur Symons", "Ezra Pound", "T.S. Eliot", "W.B. Yeats"], "answer": "Arthur Symons", "explanation": "Symons published The Symbolist Movement in Literature in 1899."}]
+                }
+            },
+
+            "imagism": {
+                "chapterTitle": "Imagism",
+                "overview": "Imagism was an early twentieth-century Modernist movement emphasizing precision, clarity, and economy of language. Imagist poets rejected Victorian ornamentation and focused on direct presentation of images.",
+                "historicalBackground": "Imagism emerged around 1912 in Britain and America. Influenced by classical poetry, Japanese haiku, and Symbolism, the movement emphasized concise expression and vivid imagery.",
+                "chronology": ["1909: T.E. Hulme develops Imagist ideas", "1912: Imagism formally begins", "1913: Pound publishes Imagist principles", "1914: Des Imagistes anthology published", "1915–1917: Amy Lowell leads movement"],
+                "keyFeatures": ["Direct treatment of subject", "Precision", "Clarity", "Free verse", "Concrete imagery", "Brevity", "Objectivity"],
+                "majorAuthors": [{"name": "T.E. Hulme", "contribution": "Father of Imagism"}, {"name": "Ezra Pound", "contribution": "Chief propagandist"}, {"name": "H.D.", "contribution": "Major Imagist poet"}, {"name": "Richard Aldington", "contribution": "Founding member"}, {"name": "Amy Lowell", "contribution": "Promoted Imagism"}],
+                "importantWorks": [{"author": "Ezra Pound", "works": ["In a Station of the Metro"]}, {"author": "Amy Lowell", "works": ["Sword Blades and Poppy Seed"]}, {"author": "H.D.", "works": ["Sea Garden"]}],
+                "ugcNetPoints": ["T.E. Hulme is Father of Imagism", "Ezra Pound popularized Imagism", "Free verse is important", "In a Station of the Metro is the classic Imagist poem"],
+                "quickRevision": ["Father: Hulme", "Leader: Pound", "Image", "Precision", "Free Verse"],
+                "memoryTricks": ["IMAGE = Immediate Meaning And Graphic Expression"],
+                "mcqs": {
+                    "easy": [{"question": "Who is the Father of Imagism?", "options": ["T.E. Hulme", "Ezra Pound", "H.D.", "Amy Lowell"], "answer": "T.E. Hulme", "explanation": "Hulme is considered the founder of Imagism."}, {"question": "Which anthology marked the launch of Imagism?", "options": ["Des Imagistes", "Lyrical Ballads", "The Waste Land", "Prufrock"], "answer": "Des Imagistes", "explanation": "Des Imagistes was published in 1914."}],
+                    "medium": [{"question": "Which classic Imagist poem was written by Ezra Pound?", "options": ["In a Station of the Metro", "The Love Song of J. Alfred Prufrock", "The Red Wheelbarrow", "Howl"], "answer": "In a Station of the Metro", "explanation": "This two-line poem is Imagism's most cited example."}],
+                    "hard": [{"question": "Which poetic form from Japan influenced Imagism?", "options": ["Haiku", "Tanka", "Renga", "Kigo"], "answer": "Haiku", "explanation": "Japanese haiku influenced the brevity and image-focus of Imagism."}]
+                }
+            },
+
+            "surrealism": {
+                "chapterTitle": "Surrealism",
+                "overview": "Surrealism was a twentieth-century literary and artistic movement that attempted to unite reality and imagination. Influenced by Freudian psychology, Surrealists explored dreams, the unconscious mind, irrationality, and unexpected juxtapositions. The movement challenged conventional logic and sought to revolutionize human experience.",
+                "historicalBackground": "Surrealism emerged in France during the 1920s after World War I. It evolved from Dadaism and was heavily influenced by Sigmund Freud's theories of dreams and the unconscious. André Breton became its chief theorist and leader. The movement sought to free the mind from rational constraints and reveal deeper psychological truths.",
+                "chronology": ["1916: Rise of Dadaism", "1920: Early surrealist experiments", "1924: André Breton publishes Surrealist Manifesto", "1930s: International spread of Surrealism", "Post-1945: Influence on literature, film, and visual arts"],
+                "keyFeatures": ["Dream imagery", "Automatic writing", "Unconscious mind", "Absurdity and paradox", "Unexpected juxtapositions", "Symbolism", "Experimental narrative structures"],
+                "majorAuthors": [{"name": "André Breton", "contribution": "Founder and chief theorist"}, {"name": "Salvador Dalí", "contribution": "Surrealist artist"}, {"name": "Max Ernst", "contribution": "Visual artist"}, {"name": "René Magritte", "contribution": "Surrealist painter"}, {"name": "Franz Kafka", "contribution": "Frequently associated with surrealist tendencies"}],
+                "importantWorks": [{"author": "André Breton", "works": ["Surrealist Manifesto"]}, {"author": "Franz Kafka", "works": ["Metamorphosis"]}, {"author": "Salvador Dalí", "works": ["The Persistence of Memory"]}],
+                "ugcNetPoints": ["André Breton founded Surrealism", "1924 Surrealist Manifesto", "Strong Freudian influence", "Developed from Dadaism", "Automatic writing is central"],
+                "quickRevision": ["Founder: Breton", "1924 Manifesto", "Dreams", "Unconscious", "Automatic Writing"],
+                "memoryTricks": ["SURREAL = Super Reality Beyond Logic"],
+                "mcqs": {
+                    "easy": [{"question": "Who founded Surrealism?", "options": ["André Breton", "Salvador Dalí", "Max Ernst", "René Magritte"], "answer": "André Breton", "explanation": "Breton founded Surrealism and wrote the Surrealist Manifesto."}, {"question": "In which year was the Surrealist Manifesto published?", "options": ["1924", "1916", "1900", "1848"], "answer": "1924", "explanation": "Breton published the Surrealist Manifesto in 1924."}],
+                    "medium": [{"question": "From which earlier movement did Surrealism evolve?", "options": ["Dadaism", "Symbolism", "Realism", "Imagism"], "answer": "Dadaism", "explanation": "Surrealism grew out of the Dadaist movement after World War I."}],
+                    "hard": [{"question": "Which psychological theory most strongly influenced Surrealism?", "options": ["Freudian theory of the unconscious", "Jungian archetypes", "Behaviourism", "Gestalt psychology"], "answer": "Freudian theory of the unconscious", "explanation": "Freud's theories of dreams and the unconscious were central to Surrealism."}]
+                }
+            },
+
+            "darkRomanticism": {
+                "chapterTitle": "Dark Romanticism",
+                "overview": "Dark Romanticism is a literary subgenre of Romanticism that emphasizes human fallibility, guilt, sin, psychological conflict, self-destruction, and the darker aspects of human nature. Unlike mainstream Romanticism, it focuses on evil, mystery, terror, and the supernatural.",
+                "historicalBackground": "Dark Romanticism developed in the nineteenth century alongside Gothic fiction. It emerged partly as a reaction against the optimism of Romanticism and later Transcendentalism. Writers explored moral ambiguity, spiritual uncertainty, and human imperfection.",
+                "chronology": ["1798: Gothic influences appear in Romantic literature", "Early 1800s: Dark Romantic themes emerge", "1830s–1850s: Movement flourishes in America", "1845: Poe publishes The Raven", "1851: Melville publishes Moby-Dick"],
+                "keyFeatures": ["Human imperfection", "Sin and guilt", "Psychological conflict", "Supernatural elements", "Death and decay", "Moral ambiguity", "Gothic atmosphere"],
+                "majorAuthors": [{"name": "Edgar Allan Poe", "contribution": "Supreme exponent of Dark Romanticism"}, {"name": "Nathaniel Hawthorne", "contribution": "Explored guilt and sin"}, {"name": "Herman Melville", "contribution": "Philosophical darkness"}, {"name": "Mary Shelley", "contribution": "Gothic and psychological themes"}, {"name": "Samuel Taylor Coleridge", "contribution": "Supernatural elements"}],
+                "importantWorks": [{"author": "Edgar Allan Poe", "works": ["The Raven", "The Fall of the House of Usher"]}, {"author": "Nathaniel Hawthorne", "works": ["The Scarlet Letter", "Young Goodman Brown"]}, {"author": "Herman Melville", "works": ["Moby-Dick"]}, {"author": "Mary Shelley", "works": ["Frankenstein"]}],
+                "ugcNetPoints": ["Poe is the greatest Dark Romantic writer", "Closely associated with Gothic fiction", "Focus on guilt, sin and destruction", "Challenges Romantic optimism"],
+                "quickRevision": ["Poe", "Sin", "Guilt", "Darkness", "Gothic"],
+                "memoryTricks": ["DARK = Death, Anxiety, Ruin, Knowledge of Sin"],
+                "mcqs": {
+                    "easy": [{"question": "Who is the supreme exponent of Dark Romanticism?", "options": ["Edgar Allan Poe", "Ralph Waldo Emerson", "Nathaniel Hawthorne", "Herman Melville"], "answer": "Edgar Allan Poe", "explanation": "Poe is considered the greatest Dark Romantic writer."}, {"question": "Dark Romanticism is closely associated with which genre?", "options": ["Gothic fiction", "Comedy", "Pastoral poetry", "Epic"], "answer": "Gothic fiction", "explanation": "Dark Romanticism shares themes with Gothic fiction."}],
+                    "medium": [{"question": "Which Nathaniel Hawthorne work explores guilt and sin?", "options": ["The Scarlet Letter", "Walden", "The Raven", "Moby-Dick"], "answer": "The Scarlet Letter", "explanation": "The Scarlet Letter is Hawthorne's major exploration of sin and guilt."}],
+                    "hard": [{"question": "Dark Romanticism developed partly as a reaction against which movement?", "options": ["Transcendentalism", "Realism", "Symbolism", "Naturalism"], "answer": "Transcendentalism", "explanation": "Dark Romanticism challenged the optimism of Transcendentalism."}]
+                }
+            },
+
+            "transcendentalism": {
+                "chapterTitle": "Transcendentalism",
+                "overview": "Transcendentalism was an American literary and philosophical movement that flourished between the 1830s and 1850s. It emphasized intuition, self-reliance, spirituality, and the inherent goodness of humanity and nature.",
+                "historicalBackground": "The movement emerged as a reaction against materialism, organized religion, and rationalism. Influenced by German Idealism and Eastern philosophy, Transcendentalists believed truth could be discovered through intuition rather than institutions.",
+                "chronology": ["1830s: Rise of Transcendentalism", "1836: Emerson publishes Nature", "1845: Thoreau begins Walden experiment", "1854: Walden published", "1855: Whitman publishes Leaves of Grass"],
+                "keyFeatures": ["Self-reliance", "Intuition", "Nature worship", "Idealism", "Individualism", "Spiritual freedom", "Opposition to materialism"],
+                "majorAuthors": [{"name": "Ralph Waldo Emerson", "contribution": "Leader of the movement"}, {"name": "Henry David Thoreau", "contribution": "Nature and self-reliance"}, {"name": "Walt Whitman", "contribution": "Democratic spirituality"}, {"name": "Margaret Fuller", "contribution": "Feminist transcendentalist"}, {"name": "Amos Bronson Alcott", "contribution": "Educational reform"}],
+                "importantWorks": [{"author": "Ralph Waldo Emerson", "works": ["Nature", "Self-Reliance"]}, {"author": "Henry David Thoreau", "works": ["Walden", "Civil Disobedience"]}, {"author": "Walt Whitman", "works": ["Leaves of Grass"]}],
+                "ugcNetPoints": ["American movement", "Emerson is leader", "Nature and intuition are central", "Thoreau wrote Walden", "Hawthorne is often considered anti-transcendentalist"],
+                "quickRevision": ["Emerson", "Nature", "Thoreau", "Walden", "Intuition"],
+                "memoryTricks": ["TRANSCEND = Trust Reason And Nature, Seek Conscious Enlightenment Naturally Daily"],
+                "mcqs": {
+                    "easy": [{"question": "Who is the leader of Transcendentalism?", "options": ["Ralph Waldo Emerson", "Henry David Thoreau", "Walt Whitman", "Nathaniel Hawthorne"], "answer": "Ralph Waldo Emerson", "explanation": "Emerson is the foremost leader of the Transcendentalist movement."}, {"question": "Which work did Thoreau write during his experiment in nature?", "options": ["Walden", "Nature", "Leaves of Grass", "Self-Reliance"], "answer": "Walden", "explanation": "Thoreau wrote Walden during his stay at Walden Pond."}],
+                    "medium": [{"question": "Who is considered a feminist Transcendentalist?", "options": ["Margaret Fuller", "Emily Dickinson", "Harriet Beecher Stowe", "Mary Shelley"], "answer": "Margaret Fuller", "explanation": "Margaret Fuller was a prominent feminist within the Transcendentalist circle."}],
+                    "hard": [{"question": "Which figure is often considered anti-transcendentalist?", "options": ["Nathaniel Hawthorne", "Walt Whitman", "Bronson Alcott", "Margaret Fuller"], "answer": "Nathaniel Hawthorne", "explanation": "Hawthorne is often seen as opposing Transcendentalist optimism."}]
+                }
+            },
+
+            "expressionism": {
+                "chapterTitle": "Expressionism",
+                "overview": "Expressionism was an early twentieth-century movement that emphasized emotional intensity, subjectivity, and psychological truth rather than objective reality. It sought to reveal inner experience through exaggeration and distortion.",
+                "historicalBackground": "Originating in Germany, Expressionism developed as a reaction against Realism and Naturalism. It reflected modern anxieties, alienation, industrialization, and social crisis.",
+                "chronology": ["1905: Early Expressionist tendencies", "1910s: Movement flourishes in Germany", "1915: Kafka publishes The Metamorphosis", "1920s: Expressionism spreads internationally"],
+                "keyFeatures": ["Subjectivity", "Psychological conflict", "Emotional intensity", "Distorted reality", "Alienation", "Social criticism", "Experimental techniques"],
+                "majorAuthors": [{"name": "August Strindberg", "contribution": "Father of Expressionism"}, {"name": "Franz Kafka", "contribution": "Psychological alienation"}, {"name": "Ernst Toller", "contribution": "Expressionist drama"}, {"name": "Georg Trakl", "contribution": "Expressionist poetry"}, {"name": "Georg Heym", "contribution": "Urban anxiety"}],
+                "importantWorks": [{"author": "Franz Kafka", "works": ["The Metamorphosis", "The Trial"]}, {"author": "August Strindberg", "works": ["A Dream Play"]}, {"author": "Ernst Toller", "works": ["Masses and Man", "Hinkemann"]}],
+                "ugcNetPoints": ["August Strindberg is Father of Expressionism", "Originated in Germany", "Reaction against Realism", "Focus on inner reality"],
+                "quickRevision": ["Germany", "Subjectivity", "Emotion", "Kafka", "Strindberg"],
+                "memoryTricks": ["EXPRESSION = External Reality Distorted to Express Inner Emotion"],
+                "mcqs": {
+                    "easy": [{"question": "Who is the Father of Expressionism?", "options": ["August Strindberg", "Franz Kafka", "Ernst Toller", "Georg Trakl"], "answer": "August Strindberg", "explanation": "Strindberg is regarded as the father of Expressionism."}, {"question": "Where did Expressionism originate?", "options": ["Germany", "France", "England", "Russia"], "answer": "Germany", "explanation": "Expressionism originated in Germany in the early twentieth century."}],
+                    "medium": [{"question": "Which Kafka work is associated with Expressionism?", "options": ["The Metamorphosis", "Madame Bovary", "The Raven", "Mrs Dalloway"], "answer": "The Metamorphosis", "explanation": "The Metamorphosis is Kafka's most famous Expressionist work."}],
+                    "hard": [{"question": "Expressionism was a reaction against which two movements?", "options": ["Realism and Naturalism", "Romanticism and Symbolism", "Imagism and Surrealism", "Classicism and Baroque"], "answer": "Realism and Naturalism", "explanation": "Expressionism rejected the objectivity of Realism and Naturalism."}]
+                }
+            },
+
+            "preRaphaeliteMovement": {
+                "chapterTitle": "Pre-Raphaelite Brotherhood",
+                "overview": "The Pre-Raphaelite Brotherhood (PRB) was a Victorian artistic and literary movement founded in 1848 by English painters, poets, and critics. The movement sought to reject academic conventions and return to the sincerity, detail, and spiritual intensity of art before Raphael. It combined realism, symbolism, medievalism, and Romantic influences.",
+                "historicalBackground": "Founded by Dante Gabriel Rossetti, John Everett Millais, and William Holman Hunt, the movement opposed the artistic standards of the Royal Academy. The Brotherhood emphasized truth to nature, vivid colors, symbolism, and medieval themes. Its influence extended beyond painting into Victorian literature and design.",
+                "chronology": ["1848: Pre-Raphaelite Brotherhood founded", "1850: The Germ magazine launched", "1850s: Peak influence of PRB", "1860s: Influence spreads into literature and design", "1880s: Contributes to Aestheticism and Arts and Crafts Movement"],
+                "keyFeatures": ["Detailed realism", "Bright colors", "Medievalism", "Nature symbolism", "Spiritual themes", "Emotional intensity", "Rejection of academic art"],
+                "majorAuthors": [{"name": "Dante Gabriel Rossetti", "contribution": "Father of the movement"}, {"name": "Christina Rossetti", "contribution": "Victorian poet"}, {"name": "William Morris", "contribution": "Arts and Crafts influence"}, {"name": "John Ruskin", "contribution": "Major supporter"}],
+                "importantWorks": [{"author": "Dante Gabriel Rossetti", "works": ["The Blessed Damozel", "House of Life"]}, {"author": "Christina Rossetti", "works": ["Goblin Market", "Remember"]}, {"author": "William Morris", "works": ["The Earthly Paradise"]}],
+                "ugcNetPoints": ["Founded in 1848", "Father: Dante Gabriel Rossetti", "Medieval themes", "Associated with Victorian culture"],
+                "quickRevision": ["1848", "Rossetti", "Millais", "Holman Hunt", "Medievalism"],
+                "memoryTricks": ["RMH = Rossetti, Millais, Hunt"],
+                "mcqs": {
+                    "easy": [{"question": "When was the Pre-Raphaelite Brotherhood founded?", "options": ["1848", "1850", "1866", "1880"], "answer": "1848", "explanation": "The PRB was founded in 1848."}, {"question": "Who is considered the father of the Pre-Raphaelite Brotherhood?", "options": ["Dante Gabriel Rossetti", "John Everett Millais", "William Holman Hunt", "John Ruskin"], "answer": "Dante Gabriel Rossetti", "explanation": "Rossetti is regarded as the father of the movement."}],
+                    "medium": [{"question": "Which magazine was published by the Pre-Raphaelites?", "options": ["The Germ", "The Yellow Book", "The Savoy", "The Dial"], "answer": "The Germ", "explanation": "The Germ was the Pre-Raphaelite journal launched in 1850."}],
+                    "hard": [{"question": "Which later movement was directly influenced by the Pre-Raphaelite Brotherhood?", "options": ["Aestheticism", "Surrealism", "Naturalism", "Imagism"], "answer": "Aestheticism", "explanation": "The PRB contributed to the Aesthetic Movement in the 1880s."}]
+                }
+            },
+
+            "aestheticism": {
+                "chapterTitle": "Aestheticism",
+                "overview": "Aestheticism was a late nineteenth-century literary and artistic movement that celebrated beauty as the highest purpose of art. Rejecting moral instruction and social utility, Aesthetic writers argued that art should exist solely for its own sake. Its central slogan became Art for Art's Sake.",
+                "historicalBackground": "The movement emerged during the Victorian period as a reaction against industrialism, utilitarianism, and moral rigidity. It flourished during the 1870s and 1880s through the writings of Oscar Wilde and Walter Pater.",
+                "chronology": ["1868: Walter Pater's criticism gains prominence", "1870s: Aesthetic Movement emerges", "1890: Wilde reaches peak popularity", "1891: The Picture of Dorian Gray published", "1895: Wilde's trials mark decline"],
+                "keyFeatures": ["Art for Art's Sake", "Beauty as supreme value", "Dandyism", "Decadence", "Escapism", "Symbolism", "Anti-didacticism"],
+                "majorAuthors": [{"name": "Oscar Wilde", "contribution": "Father of Aestheticism"}, {"name": "Walter Pater", "contribution": "Chief theorist"}, {"name": "Algernon Charles Swinburne", "contribution": "Associated poet"}, {"name": "Dante Gabriel Rossetti", "contribution": "Influenced aesthetic ideals"}],
+                "importantWorks": [{"author": "Oscar Wilde", "works": ["The Picture of Dorian Gray", "The Importance of Being Earnest"]}, {"author": "Walter Pater", "works": ["Studies in the History of the Renaissance"]}],
+                "ugcNetPoints": ["Oscar Wilde is Father of Aestheticism", "Central motto: Art for Art's Sake", "Associated with Decadence", "Reaction against Victorian morality"],
+                "quickRevision": ["Beauty", "Oscar Wilde", "Walter Pater", "Art for Art's Sake"],
+                "memoryTricks": ["AAA = Art Above All"],
+                "mcqs": {
+                    "easy": [{"question": "Who is called the Father of Aestheticism?", "options": ["Oscar Wilde", "Walter Pater", "Algernon Swinburne", "Dante Rossetti"], "answer": "Oscar Wilde", "explanation": "Oscar Wilde is widely recognized as the father of Aestheticism."}, {"question": "What does Aestheticism place as the supreme purpose of art?", "options": ["Beauty", "Morality", "Politics", "Religion"], "answer": "Beauty", "explanation": "Aestheticism held that beauty is the highest purpose of art."}],
+                    "medium": [{"question": "Which Walter Pater work is foundational to Aestheticism?", "options": ["Studies in the History of the Renaissance", "The Picture of Dorian Gray", "The Importance of Being Earnest", "The Yellow Book"], "answer": "Studies in the History of the Renaissance", "explanation": "Pater's book became a key theoretical text for the Aesthetic Movement."}],
+                    "hard": [{"question": "Which event in 1895 marked the decline of the Aesthetic Movement?", "options": ["Oscar Wilde's criminal trials", "Death of Walter Pater", "Publication of Dorian Gray", "Closing of The Yellow Book"], "answer": "Oscar Wilde's criminal trials", "explanation": "Wilde's trials in 1895 effectively ended the peak of Aestheticism."}]
+                }
+            },
+
+            "oxfordMovement": {
+                "chapterTitle": "Oxford Movement (Tractarian Movement)",
+                "overview": "The Oxford Movement was a nineteenth-century religious and intellectual movement within the Church of England. It sought to revive early Christian traditions, strengthen spiritual life, and resist secularization and excessive state influence over religion.",
+                "historicalBackground": "The movement emerged at Oxford University in the 1830s. Members published Tracts for the Times, which gave rise to the name Tractarian Movement. It emphasized doctrine, worship, and spiritual renewal.",
+                "chronology": ["1833: Beginning of Oxford Movement", "1833–1841: Tracts for the Times published", "1845: Newman converts to Catholicism", "Mid-19th century: Influence on Anglican worship"],
+                "keyFeatures": ["Religious revival", "Return to early Christianity", "Church reform", "Spiritual renewal", "Importance of doctrine", "Resistance to secularism"],
+                "majorAuthors": [{"name": "John Henry Newman", "contribution": "Leader of the movement"}, {"name": "John Keble", "contribution": "Founding figure"}, {"name": "Edward Pusey", "contribution": "Major theologian"}],
+                "importantWorks": [{"author": "John Henry Newman", "works": ["Loss and Gain", "Callista", "Tracts for the Times"]}, {"author": "John Keble", "works": ["The Christian Year"]}],
+                "ugcNetPoints": ["Also called Tractarian Movement", "Associated with Oxford University", "John Henry Newman was leader", "Published Tracts for the Times"],
+                "quickRevision": ["Oxford", "Tractarian", "Newman", "Keble", "Pusey"],
+                "memoryTricks": ["NKP = Newman, Keble, Pusey"],
+                "mcqs": {
+                    "easy": [{"question": "Who was the leader of the Oxford Movement?", "options": ["John Henry Newman", "John Keble", "Edward Pusey", "William Gladstone"], "answer": "John Henry Newman", "explanation": "Newman was the central leader of the Oxford Movement."}, {"question": "What was the other name for the Oxford Movement?", "options": ["Tractarian Movement", "Pre-Raphaelite Movement", "Bloomsbury Movement", "Aesthetic Movement"], "answer": "Tractarian Movement", "explanation": "It was called the Tractarian Movement after Tracts for the Times."}],
+                    "medium": [{"question": "Which publication was central to the Oxford Movement?", "options": ["Tracts for the Times", "The Germ", "The Yellow Book", "Lyrical Ballads"], "answer": "Tracts for the Times", "explanation": "The Tracts gave the movement its alternative name Tractarian."}],
+                    "hard": [{"question": "What significant step did Newman take in 1845?", "options": ["Converted to Catholicism", "Founded the movement", "Published Tracts for the Times", "Moved to Oxford"], "answer": "Converted to Catholicism", "explanation": "Newman converted to Roman Catholicism in 1845, marking a turning point."}]
+                }
+            },
+
+            "impressionism": {
+                "chapterTitle": "Impressionism",
+                "overview": "Impressionism in literature focuses on capturing fleeting impressions, sensations, emotions, and subjective experiences rather than objective reality. It emphasizes perception, memory, atmosphere, and internal consciousness, presenting life as it is experienced by the mind.",
+                "historicalBackground": "Originating in France during the late nineteenth century, Impressionism was influenced by Impressionist painting. Literary Impressionists concentrated on sensory details, subjective viewpoints, and the immediate experience of reality.",
+                "chronology": ["1870s: Impressionism develops in French art", "1880s: Literary Impressionism emerges", "1902: Heart of Darkness published", "1925: Mrs Dalloway published", "Early 20th century: Influence on Modernism"],
+                "keyFeatures": ["Subjective perspective", "Sensory detail", "Stream of consciousness", "Atmosphere and mood", "Fragmented narrative", "Ambiguity", "Memory and perception"],
+                "majorAuthors": [{"name": "Virginia Woolf", "contribution": "Modernist impressionistic novelist"}, {"name": "Joseph Conrad", "contribution": "Subjective narrative style"}, {"name": "Marcel Proust", "contribution": "Memory and consciousness"}, {"name": "Edouard Dujardin", "contribution": "Early stream of consciousness"}, {"name": "Gustave Flaubert", "contribution": "Influenced impressionistic prose"}],
+                "importantWorks": [{"author": "Virginia Woolf", "works": ["Mrs Dalloway"]}, {"author": "Joseph Conrad", "works": ["Heart of Darkness", "The Lagoon"]}, {"author": "Marcel Proust", "works": ["In Search of Lost Time"]}],
+                "ugcNetPoints": ["Originated in France", "Influenced by Impressionist painting", "Focus on perception and sensation", "Virginia Woolf is a major representative", "Heart of Darkness is often cited as impressionistic"],
+                "quickRevision": ["France", "Perception", "Sensory details", "Conrad", "Woolf"],
+                "memoryTricks": ["IMPRESSION = Immediate Mental Perception Recorded Emotionally"],
+                "flashcards": [{"front": "Where did Impressionism originate?", "back": "France"}, {"front": "Which Woolf novel is impressionistic?", "back": "Mrs Dalloway"}, {"front": "Who wrote Heart of Darkness?", "back": "Joseph Conrad"}, {"front": "What does Impressionism emphasize?", "back": "Perception and sensation"}, {"front": "Which technique is associated with Impressionism?", "back": "Stream of Consciousness"}, {"front": "Who wrote In Search of Lost Time?", "back": "Marcel Proust"}],
+                "mcqs": {
+                    "easy": [{"question": "Impressionism originated primarily in:", "options": ["France", "England", "Germany", "Russia"], "answer": "France", "explanation": "Impressionism emerged first in France."}, {"question": "Who wrote Heart of Darkness?", "options": ["Joseph Conrad", "Virginia Woolf", "Proust", "Flaubert"], "answer": "Joseph Conrad", "explanation": "Heart of Darkness is Conrad's famous impressionistic narrative."}],
+                    "medium": [{"question": "Which novel is associated with Virginia Woolf?", "options": ["Mrs Dalloway", "Middlemarch", "Jane Eyre", "Sister Carrie"], "answer": "Mrs Dalloway", "explanation": "Mrs Dalloway is one of Woolf's most important novels."}],
+                    "hard": [{"question": "Who wrote In Search of Lost Time?", "options": ["Marcel Proust", "Conrad", "Joyce", "Woolf"], "answer": "Marcel Proust", "explanation": "Proust's masterpiece is a landmark of impressionistic literature."}]
+                }
+            },
+
+                        // BOOK 3
+            "kitCatClub": {
+                "chapterTitle": "Kit-Cat Club",
+                "overview": "The Kit-Cat Club was an influential early eighteenth-century English political and literary club associated with the Whig Party. It brought together politicians, writers, artists, and intellectuals who supported constitutional monarchy, Protestant succession, and Whig principles.",
+                "historicalBackground": "Founded around 1696 in London, the club was named after Christopher Catling, whose mutton pies (Kit-Cats) were famous among members. The club became a center of political and literary influence during the reigns of William III and Queen Anne.",
+                "chronology": ["1696: Formation of Kit-Cat Club", "1700s: Peak influence", "1714: Supports Hanoverian succession", "1720s: Decline"],
+                "keyFeatures": ["Whig political affiliation", "Literary patronage", "Support for Hanoverian succession", "Constitutional monarchy", "Mixed membership of politicians and writers"],
+                "majorAuthors": [{"name": "Joseph Addison", "contribution": "Essayist and Whig supporter"}, {"name": "Richard Steele", "contribution": "Co-founder of The Spectator"}, {"name": "William Congreve", "contribution": "Dramatist"}, {"name": "Sir Robert Walpole", "contribution": "Political member"}],
+                "importantWorks": [{"author": "Joseph Addison", "works": ["The Spectator Essays"]}, {"author": "Richard Steele", "works": ["The Tatler"]}],
+                "ugcNetPoints": ["Whig political club", "Named after Christopher Catling", "Supported Hanoverian succession", "Associated with Addison and Steele"],
+                "quickRevision": ["Whig Club", "1696", "Addison", "Steele"],
+                "memoryTricks": ["KIT = King's Influence Through Whigs"],
+                "mcqs": {
+                    "easy": [{"question": "What political party was the Kit-Cat Club associated with?", "options": ["Whig Party", "Tory Party", "Labour Party", "Liberal Party"], "answer": "Whig Party", "explanation": "The Kit-Cat Club was firmly associated with the Whig Party."}, {"question": "When was the Kit-Cat Club founded?", "options": ["1696", "1714", "1720", "1688"], "answer": "1696", "explanation": "The Kit-Cat Club was founded around 1696 in London."}],
+                    "medium": [{"question": "Which essayist and Whig supporter was a prominent Kit-Cat member?", "options": ["Joseph Addison", "Jonathan Swift", "Alexander Pope", "John Dryden"], "answer": "Joseph Addison", "explanation": "Addison was a leading member who contributed The Spectator essays."}],
+                    "hard": [{"question": "After whom was the Kit-Cat Club named?", "options": ["Christopher Catling", "Kit Marlowe", "Christopher Wren", "Kit Steele"], "answer": "Christopher Catling", "explanation": "The club was named after Christopher Catling, whose mutton pies called Kit-Cats were famous."}]
+                }
+            },
+
+            "scriblerusClub": {
+                "chapterTitle": "Scriblerus Club",
+                "overview": "The Scriblerus Club was a literary club founded in 1714 to satirize ignorance, pedantry, and false learning. Its members were among the greatest satirists of the Augustan Age.",
+                "historicalBackground": "The club created the fictional scholar Martinus Scriblerus to mock pseudo-scholarship and intellectual pretension. It represented the height of Augustan satirical collaboration.",
+                "chronology": ["1714: Club founded", "1714–1720s: Satirical collaborations", "1741: Memoirs of Martinus Scriblerus published"],
+                "keyFeatures": ["Satire of pedantry", "Augustan wit", "Fictional scholar device", "Collaborative writing", "Attack on false learning"],
+                "majorAuthors": [{"name": "Alexander Pope", "contribution": "Leading satirist"}, {"name": "Jonathan Swift", "contribution": "Gulliver's Travels"}, {"name": "John Arbuthnot", "contribution": "Founder"}, {"name": "John Gay", "contribution": "The Beggar's Opera"}],
+                "importantWorks": [{"author": "Alexander Pope", "works": ["The Dunciad"]}, {"author": "Jonathan Swift", "works": ["Gulliver's Travels"]}, {"author": "Club Members", "works": ["Memoirs of Martinus Scriblerus"]}],
+                "ugcNetPoints": ["Founded in 1714", "Martinus Scriblerus is the fictional scholar", "Augustan satire", "Pope and Swift were members"],
+                "quickRevision": ["1714", "Pope", "Swift", "Satire", "Martinus Scriblerus"],
+                "memoryTricks": ["SCRIBLERUS = Satirical Club Ridiculing Ignorant Book Learning Everywhere, Ridicule Unlearned Scholars"],
+                "mcqs": {
+                    "easy": [{"question": "When was the Scriblerus Club founded?", "options": ["1714", "1700", "1720", "1741"], "answer": "1714", "explanation": "The Scriblerus Club was founded in 1714."}, {"question": "Who was the fictional scholar created by the Scriblerus Club?", "options": ["Martinus Scriblerus", "Martin Chuzzlewit", "Sir Roger de Coverley", "Lemuel Gulliver"], "answer": "Martinus Scriblerus", "explanation": "Martinus Scriblerus was the fictional pedant created to satirize false learning."}],
+                    "medium": [{"question": "Which Alexander Pope work is associated with the Scriblerus Club's satirical tradition?", "options": ["The Dunciad", "The Rape of the Lock", "An Essay on Man", "Paradise Lost"], "answer": "The Dunciad", "explanation": "The Dunciad satirizes dunces and false learning in the Scriblerian spirit."}],
+                    "hard": [{"question": "Who is considered the founder of the Scriblerus Club?", "options": ["John Arbuthnot", "Alexander Pope", "Jonathan Swift", "John Gay"], "answer": "John Arbuthnot", "explanation": "John Arbuthnot is credited as the chief founder of the Scriblerus Club."}]
+                }
+            },
+
+            "rhymersClub": {
+                "chapterTitle": "Rhymers' Club",
+                "overview": "The Rhymers' Club was a group of London poets active in the 1890s. It played a significant role in the development of the Irish Literary Revival and Decadent poetry.",
+                "historicalBackground": "The club met in London taverns and became associated with Symbolism, Aestheticism, and the Celtic Revival. It was a gathering point for the fin-de-siècle literary generation.",
+                "chronology": ["1890: Club founded", "1892: First anthology published", "1894: Second anthology published", "Late 1890s: Club dissolves"],
+                "keyFeatures": ["1890s Decadent poetry", "Symbolism", "Celtic Revival", "Aestheticism", "Fin-de-siècle sensibility"],
+                "majorAuthors": [{"name": "W.B. Yeats", "contribution": "Irish Literary Revival"}, {"name": "Ernest Dowson", "contribution": "Decadent poet"}, {"name": "Lionel Johnson", "contribution": "Symbolist poet"}, {"name": "Arthur Symons", "contribution": "Promoted Symbolism"}],
+                "importantWorks": [{"author": "W.B. Yeats", "works": ["The Wind Among the Reeds"]}, {"author": "Arthur Symons", "works": ["The Symbolist Movement in Literature"]}],
+                "ugcNetPoints": ["1890s London club", "Yeats was a member", "Linked to Symbolism", "Connected to Irish Literary Revival"],
+                "quickRevision": ["Yeats", "Dowson", "1890s", "Symbolism", "Celtic Revival"],
+                "memoryTricks": ["RHYME = Revival, Yeats, Modern Expression"],
+                "mcqs": {
+                    "easy": [{"question": "When was the Rhymers' Club founded?", "options": ["1890", "1880", "1900", "1870"], "answer": "1890", "explanation": "The Rhymers' Club was founded in 1890."}, {"question": "Which major poet was a member of the Rhymers' Club?", "options": ["W.B. Yeats", "T.S. Eliot", "Ezra Pound", "Dylan Thomas"], "answer": "W.B. Yeats", "explanation": "W.B. Yeats was the most prominent member of the Rhymers' Club."}],
+                    "medium": [{"question": "The Rhymers' Club was most closely associated with which literary movement?", "options": ["Symbolism", "Realism", "Naturalism", "Expressionism"], "answer": "Symbolism", "explanation": "The club was closely linked to Symbolism and Decadent aesthetics."}],
+                    "hard": [{"question": "Which Rhymers' Club member wrote The Symbolist Movement in Literature?", "options": ["Arthur Symons", "Walter Pater", "Oscar Wilde", "Lionel Johnson"], "answer": "Arthur Symons", "explanation": "Arthur Symons promoted Symbolism in English through this landmark critical work."}]
+                }
+            },
+
+            "audenGroup": {
+                "chapterTitle": "Auden Group",
+                "overview": "The Auden Group refers to a generation of politically conscious British poets active during the 1930s. They addressed war, economics, politics, and social crisis with urgency and ideological commitment.",
+                "historicalBackground": "The group emerged during the Great Depression and the rise of Fascism in Europe. Their poetry responded directly to political events including the Spanish Civil War and the looming threat of World War II.",
+                "chronology": ["1930s: Auden generation emerges", "1936: Spanish Civil War inspires political poetry", "1939: World War II begins, group disperses"],
+                "keyFeatures": ["Political commitment", "Anti-fascism", "Social criticism", "Modernist technique", "Response to Depression and war"],
+                "majorAuthors": [{"name": "W.H. Auden", "contribution": "Leader and defining voice"}, {"name": "Stephen Spender", "contribution": "Political and lyric poet"}, {"name": "Louis MacNeice", "contribution": "Modernist Irish-British poet"}, {"name": "Cecil Day-Lewis", "contribution": "Social and political themes"}],
+                "importantWorks": [{"author": "W.H. Auden", "works": ["Spain", "September 1, 1939"]}, {"author": "Stephen Spender", "works": ["The Pylons"]}],
+                "ugcNetPoints": ["1930s generation of poets", "Political commitment is central", "Anti-fascism and anti-war stance", "Auden is the leader"],
+                "quickRevision": ["1930s", "Politics", "Auden", "Spender", "MacNeice"],
+                "memoryTricks": ["AUDEN = Against Unjust Dictatorships in Europe Now"],
+                "mcqs": {
+                    "easy": [{"question": "The Auden Group was active during which decade?", "options": ["1930s", "1920s", "1940s", "1950s"], "answer": "1930s", "explanation": "The Auden Group flourished during the 1930s."}, {"question": "Who was the leader of the Auden Group?", "options": ["W.H. Auden", "Stephen Spender", "Louis MacNeice", "Cecil Day-Lewis"], "answer": "W.H. Auden", "explanation": "W.H. Auden gave the group its name and defining poetic voice."}],
+                    "medium": [{"question": "The Auden Group emerged in response to which historical developments?", "options": ["The Great Depression and rise of Fascism", "World War I and Modernism", "The Russian Revolution", "The Cold War"], "answer": "The Great Depression and rise of Fascism", "explanation": "The group responded to the 1930s crises of economic collapse and rising fascism."}],
+                    "hard": [{"question": "Which Auden poem is directly linked to the Spanish Civil War?", "options": ["Spain", "September 1, 1939", "The Pylons", "Funeral Blues"], "answer": "Spain", "explanation": "Spain (1937) was Auden's direct poetic response to the Spanish Civil War."}]
+                }
+            },
+
+            "bloomsburyGroup": {
+                "chapterTitle": "Bloomsbury Group",
+                "overview": "The Bloomsbury Group was an influential circle of English writers, artists, economists, and intellectuals associated with Bloomsbury, London. It shaped Modernist literature, aesthetics, economics, and social thought.",
+                "historicalBackground": "The group emerged in the early twentieth century and challenged Victorian values. Members promoted artistic freedom, intellectual honesty, and liberal social attitudes.",
+                "chronology": ["1905: Early meetings begin", "1910s: Group gains prominence", "1925: Mrs Dalloway published", "1930s: Peak intellectual influence"],
+                "keyFeatures": ["Modernist aesthetics", "Liberal social attitudes", "Rejection of Victorian values", "Interdisciplinary membership", "Emphasis on personal relationships and art"],
+                "majorAuthors": [{"name": "Virginia Woolf", "contribution": "Modernist novelist and critic"}, {"name": "E.M. Forster", "contribution": "Novelist"}, {"name": "John Maynard Keynes", "contribution": "Economist"}, {"name": "Lytton Strachey", "contribution": "Biographer"}, {"name": "Clive Bell", "contribution": "Art critic"}],
+                "importantWorks": [{"author": "Virginia Woolf", "works": ["Mrs Dalloway", "To the Lighthouse"]}, {"author": "E.M. Forster", "works": ["A Passage to India"]}, {"author": "Lytton Strachey", "works": ["Eminent Victorians"]}],
+                "ugcNetPoints": ["Modernist literary and intellectual group", "Virginia Woolf is the defining figure", "Keynes was a member", "Challenged Victorian conventions"],
+                "quickRevision": ["Woolf", "Forster", "Keynes", "Modernism", "Bloomsbury London"],
+                "memoryTricks": ["BLOOM = Breaking Limits Of Old Morality"],
+                "mcqs": {
+                    "easy": [{"question": "Which Modernist novelist was the central figure of the Bloomsbury Group?", "options": ["Virginia Woolf", "James Joyce", "D.H. Lawrence", "T.S. Eliot"], "answer": "Virginia Woolf", "explanation": "Virginia Woolf is the most prominent literary figure of the Bloomsbury Group."}, {"question": "Where did the Bloomsbury Group gather?", "options": ["Bloomsbury, London", "Oxford", "Cambridge", "Edinburgh"], "answer": "Bloomsbury, London", "explanation": "The group took its name from the Bloomsbury district of London."}],
+                    "medium": [{"question": "Which economist was a member of the Bloomsbury Group?", "options": ["John Maynard Keynes", "Adam Smith", "David Ricardo", "Alfred Marshall"], "answer": "John Maynard Keynes", "explanation": "Keynes was a prominent Bloomsbury member alongside the literary figures."}],
+                    "hard": [{"question": "Which Lytton Strachey work is associated with the Bloomsbury Group's critique of Victorianism?", "options": ["Eminent Victorians", "Queen Victoria", "Elizabeth and Essex", "Portraits in Miniature"], "answer": "Eminent Victorians", "explanation": "Eminent Victorians famously dismantled the Victorian hagiographic tradition."}]
+                }
+            },
+
+            "blackMountainPoets": {
+                "chapterTitle": "Black Mountain Poets",
+                "overview": "The Black Mountain Poets were an American avant-garde group associated with Black Mountain College in North Carolina. They emphasized experimental forms, open composition, and projective verse, rejecting conventional poetic structures.",
+                "historicalBackground": "The movement emerged in the 1950s around Black Mountain College and became highly influential in postwar American poetry. Charles Olson's essay Projective Verse became the movement's theoretical manifesto.",
+                "chronology": ["1933: Black Mountain College founded", "1950: Projective Verse essay published", "1950s: Movement flourishes", "1960s: Influence spreads across American poetry"],
+                "keyFeatures": ["Projective Verse", "Open form composition", "Breath-based rhythm", "Experimental structure", "Energy transfer in poetry"],
+                "majorAuthors": [{"name": "Charles Olson", "contribution": "Founder and theorist"}, {"name": "Robert Creeley", "contribution": "Experimental lyric poet"}, {"name": "Robert Duncan", "contribution": "Open form poetry"}, {"name": "Denise Levertov", "contribution": "Projective verse practitioner"}],
+                "importantWorks": [{"author": "Charles Olson", "works": ["Projective Verse", "The Maximus Poems"]}],
+                "ugcNetPoints": ["Associated with Black Mountain College, North Carolina", "Charles Olson is the leader", "Projective Verse is the central theory", "Open Form is key concept"],
+                "quickRevision": ["Olson", "Projective Verse", "Open Form", "1950s", "North Carolina"],
+                "memoryTricks": ["BLACK = Bold Literary Art Creating Knowledge"],
+                "mcqs": {
+                    "easy": [{"question": "Who was the leader of the Black Mountain Poets?", "options": ["Charles Olson", "Robert Creeley", "Robert Duncan", "Denise Levertov"], "answer": "Charles Olson", "explanation": "Charles Olson was the founder and theoretical leader of the Black Mountain Poets."}, {"question": "What essay by Olson defined the movement's poetics?", "options": ["Projective Verse", "The Maximus Poems", "Open Form", "Breath"], "answer": "Projective Verse", "explanation": "Projective Verse (1950) is the theoretical manifesto of the Black Mountain movement."}],
+                    "medium": [{"question": "Where was Black Mountain College located?", "options": ["North Carolina", "New York", "Massachusetts", "California"], "answer": "North Carolina", "explanation": "Black Mountain College was located in North Carolina."}],
+                    "hard": [{"question": "Which compositional principle central to Black Mountain poetics treats the poem as a field of energy?", "options": ["Open Form composition", "Imagism", "Automatic writing", "Stream of consciousness"], "answer": "Open Form composition", "explanation": "Olson's Open Form treats the poem as an energy field rather than a fixed structure."}]
+                }
+            }
+,
+
+            "comedyOfHumours": {"chapterTitle":"Comedy of Humours","overview":"Comedy of Humours is a dramatic genre popularized in late sixteenth-century England by Ben Jonson. It is based on the ancient theory of the four bodily humours, by which an imbalance of blood, phlegm, black bile, or yellow bile determines personality.","historicalBackground":"The genre flourished during the Elizabethan period and was developed mainly by Ben Jonson and George Chapman. It later influenced Restoration Comedy and Comedy of Manners.","chronology":["1597: An Humorous Day's Mirth by George Chapman", "1598: Every Man in His Humour", "1599: Every Man Out of His Humour", "1610: The Alchemist"],"keyFeatures":["Theory of Four Humours", "Satirical characterization", "Comic exaggeration", "Dominant personality traits", "Social criticism"],"majorAuthors":[{"name":"Ben Jonson","contribution":"Chief exponent"}, {"name":"George Chapman","contribution":"Early practitioner"}],"importantWorks":[{"author":"Ben Jonson","works":["Every Man in His Humour", "Every Man Out of His Humour", "The Alchemist"]}, {"author":"George Chapman","works":["An Humorous Day's Mirth"]}],"ugcNetPoints":["Ben Jonson is chief exponent", "Based on Four Humours", "Blood=Sanguine, Phlegm=Phlegmatic, Black Bile=Melancholic, Yellow Bile=Choleric", "Influenced Comedy of Manners"],"quickRevision":["Jonson", "Four Humours", "1598", "Sanguine", "Phlegmatic", "Melancholic", "Choleric"],"flashcards":[{"front":"Comedy of Humours key fact?","back":"Jonson"}],"memoryTricks":["SPMC = Sanguine, Phlegmatic, Melancholic, Choleric"],"mcqs":{"easy":[{"question":"Who was the chief exponent of Comedy of Humours?","options":["Ben Jonson", "George Chapman", "Christopher Marlowe", "William Shakespeare"],"answer":"Ben Jonson","explanation":"Ben Jonson was the master and chief exponent of Comedy of Humours."}, {"question":"What ancient theory underlies Comedy of Humours?","options":["Theory of Four Humours", "Theory of Temperament", "Astrological theory", "Medical theory"],"answer":"Theory of Four Humours","explanation":"Based on the theory of four bodily humours."}],"medium":[{"question":"Which play is NOT a Comedy of Humours?","options":["The Tempest", "Every Man in His Humour", "The Alchemist", "Cynthia's Revels"],"answer":"The Tempest","explanation":"The Tempest is Shakespeare's; the others are Jonson's Comedy of Humours plays."}, {"question":"In what year was Every Man in His Humour first performed?","options":["1598", "1597", "1599", "1610"],"answer":"1598","explanation":"Every Man in His Humour was performed in 1598."}],"hard":[{"question":"Which work first established Comedy of Humours as a genre?","options":["An Humorous Day's Mirth", "Every Man in His Humour", "Twelfth Night", "Much Ado About Nothing"],"answer":"An Humorous Day's Mirth","explanation":"Chapman's An Humorous Day's Mirth (1597) first established the genre."}]}},
+
+            "masque": {"chapterTitle":"Masque","overview":"A Masque is a courtly entertainment popular in sixteenth- and seventeenth-century England, combining music, dance, poetry, and elaborate stage design.","historicalBackground":"Masques were performed in royal courts and served political and propagandistic purposes by praising monarchs and reinforcing social hierarchy.","chronology":["1605: First major Jonson masque", "1606-1640: Peak period of masque production", "1642: English Civil War ends masque tradition"],"keyFeatures":["Music and dance", "Allegorical narrative", "Political symbolism", "Elaborate stage design", "Court entertainment"],"majorAuthors":[{"name":"Ben Jonson","contribution":"Major masque writer"}, {"name":"Thomas Campion","contribution":"Masque dramatist"}, {"name":"Inigo Jones","contribution":"Renowned stage designer"}],"importantWorks":[{"author":"John Milton","works":["Comus"]}, {"author":"Ben Jonson","works":["The Masque of Blackness"]}],"ugcNetPoints":["Court entertainment with political purpose", "Ben Jonson and Inigo Jones collaboration was legendary", "Comus by John Milton is often classified as a masque", "Celebrated monarchy and reinforced hierarchy"],"quickRevision":["Music", "Dance", "Allegory", "Politics", "Jonson", "Jones"],"flashcards":[{"front":"Masque key fact?","back":"Music"}],"memoryTricks":["MDAPK = Music, Dance, Allegory, Political, Kingly"],"mcqs":{"easy":[{"question":"In which centuries was the Masque popular in England?","options":["Sixteenth and seventeenth", "Fourteenth and fifteenth", "Eighteenth", "Medieval"],"answer":"Sixteenth and seventeenth","explanation":"The masque flourished as a court form in the 16th and 17th centuries."}, {"question":"What was the primary purpose of court masques?","options":["Entertainment and political symbolism", "Pure entertainment", "Religious instruction", "Social critique"],"answer":"Entertainment and political symbolism","explanation":"Masques served to entertain while glorifying the monarch."}],"medium":[{"question":"Which famous designer collaborated with Ben Jonson on masques?","options":["Inigo Jones", "Christopher Wren", "John Webb", "Peter Lely"],"answer":"Inigo Jones","explanation":"Inigo Jones was the legendary designer who worked with Jonson."}, {"question":"Which Milton work is often classified as a masque?","options":["Comus", "Paradise Lost", "Lycidas", "Samson Agonistes"],"answer":"Comus","explanation":"Milton's Comus is sometimes classified as a masque."}],"hard":[{"question":"How many acts typically structured a masque?","options":["Five", "Three", "Two", "Four"],"answer":"Five","explanation":"Masques typically followed a five-act structure."}]}},
+
+            "sentimentalComedy": {"chapterTitle":"Sentimental Comedy","overview":"Sentimental Comedy is an eighteenth-century dramatic genre focusing on middle-class virtue, sensibility, morality, and emotional response. Its purpose is to evoke tears rather than laughter.","historicalBackground":"The genre emerged as a reaction against the bawdy and immoral Restoration Comedy, seeking to present moral lessons and idealized virtue.","chronology":["1704: The Careless Husband by Colley Cibber", "1722: The Conscious Lovers by Richard Steele", "1748: The Foundling by Edward Moore"],"keyFeatures":["Middle-class protagonists", "Moral lessons", "Virtue rewarded", "Domestic themes", "Emotional appeal"],"majorAuthors":[{"name":"Richard Steele","contribution":"Leading sentimental dramatist"}, {"name":"Colley Cibber","contribution":"Early practitioner"}, {"name":"Edward Moore","contribution":"Sentimental playwright"}],"importantWorks":[{"author":"Richard Steele","works":["The Conscious Lovers"]}, {"author":"Colley Cibber","works":["The Careless Husband"]}, {"author":"Edward Moore","works":["The Foundling"]}],"ugcNetPoints":["Reaction against Restoration Comedy", "Virtue always triumphs", "Focus on middle-class domestic life", "Produces tears rather than laughter"],"quickRevision":["Virtue", "Sensibility", "Steele", "Middle class", "Tears"],"flashcards":[{"front":"Sentimental Comedy key fact?","back":"Virtue"}],"memoryTricks":["VSMCT = Virtue, Sensibility, Middle class, Comedy, Tears"],"mcqs":{"easy":[{"question":"What was Sentimental Comedy a reaction against?","options":["Restoration Comedy", "Tragedy", "Epic poetry", "Mystery plays"],"answer":"Restoration Comedy","explanation":"Sentimental Comedy reacted against the immorality of Restoration Comedy."}, {"question":"What is the primary emotional goal of Sentimental Comedy?","options":["To evoke tears", "To provoke laughter", "To inspire wonder", "To teach history"],"answer":"To evoke tears","explanation":"Sentimental Comedy aims to move audiences to tears through virtue."}],"medium":[{"question":"Who was the leading sentimental dramatist?","options":["Richard Steele", "Colley Cibber", "William Congreve", "George Etherege"],"answer":"Richard Steele","explanation":"Richard Steele was the primary architect of sentimental comedy."}, {"question":"In what year was The Conscious Lovers first performed?","options":["1722", "1704", "1748", "1732"],"answer":"1722","explanation":"The Conscious Lovers premiered in 1722."}],"hard":[{"question":"Which Colley Cibber play is a masterpiece of sentimental comedy?","options":["The Careless Husband", "The Conscious Lovers", "The Foundling", "Love's Last Shift"],"answer":"The Careless Husband","explanation":"The Careless Husband (1704) is Cibber's sentimental masterpiece."}]}},
+
+            "commediaDellArte": {"chapterTitle":"Commedia dell'Arte","overview":"Commedia dell'Arte is an improvised theatrical form that originated in northern Italy in the fifteenth century. It relies on stock characters, masks, physical comedy, and improvisation.","historicalBackground":"The tradition became a dominant form of popular entertainment in Renaissance and baroque Europe, influencing modern theatre through archetypal characters and improvisational techniques.","chronology":["1450s: Origins in northern Italy", "1500s-1600s: Golden age of commedia", "1700s: Decline in Italy, influence spreads"],"keyFeatures":["Improvisation", "Masks and costumes", "Stock characters", "Physical comedy", "Lazzi (comic routines)"],"majorAuthors":[{"name":"I Gelosi","contribution":"First famous professional troupe"}, {"name":"Commedia companies","contribution":"Traveling performers across Europe"}],"importantWorks":[{"author":"Traditional","works":["Lazzi scenarios", "Stock character types"]}],"ugcNetPoints":["Origin: Northern Italy, fifteenth century", "Lazzi = improvised comic routines and physical gags", "Stock characters: Pantaloon, Zanni, Arlecchino", "Improvisation is essential"],"quickRevision":["Pantaloon", "Zanni", "Arlecchino", "Lazzi", "Italy"],"flashcards":[{"front":"Commedia dell'Arte key fact?","back":"Pantaloon"}],"memoryTricks":["PAZ = Pantaloon, Arlecchino, Zanni"],"mcqs":{"easy":[{"question":"Where did Commedia dell'Arte originate?","options":["Northern Italy", "France", "Spain", "Germany"],"answer":"Northern Italy","explanation":"Commedia dell'Arte developed in northern Italy in the 15th century."}, {"question":"What are lazzi in Commedia dell'Arte?","options":["Comic routines and physical gags", "Masks", "Stock characters", "Musical interludes"],"answer":"Comic routines and physical gags","explanation":"Lazzi are improvised comic routines and physical comedy sequences."}],"medium":[{"question":"Which was the first famous Commedia dell'Arte troupe?","options":["I Gelosi", "The Comedians", "Italian Players", "The Masks"],"answer":"I Gelosi","explanation":"I Gelosi was the first celebrated professional commedia company."}, {"question":"What is the most essential principle of Commedia dell'Arte?","options":["Improvisation", "Script accuracy", "Historical accuracy", "Moral instruction"],"answer":"Improvisation","explanation":"Improvisation is the central principle of commedia performance."}],"hard":[{"question":"Which is a traditional stock character in Commedia?","options":["Pantaloon", "The Villain", "The Judge", "The Scholar"],"answer":"Pantaloon","explanation":"Pantaloon is a classic stock character type in commedia."}]}},
+
+            "irishDramaticMovement": {"chapterTitle":"Irish Dramatic Movement","overview":"The Irish Dramatic Movement, also known as the Irish Literary Revival, sought to revive Irish folklore, language, mythology, and cultural identity.","historicalBackground":"The movement flourished from the 1890s to the early twentieth century and led to the establishment of the Abbey Theatre.","chronology":["1899: Irish Literary Theatre founded by Yeats and Gregory", "1904: Abbey Theatre founded", "1907: Playboy riots at Abbey Theatre"],"keyFeatures":["Revival of Irish folklore", "Irish language and dialect", "Mythology and legend", "National identity", "Folk wisdom"],"majorAuthors":[{"name":"W.B. Yeats","contribution":"Leader and visionary"}, {"name":"Lady Gregory","contribution":"Co-founder of Abbey Theatre"}, {"name":"J.M. Synge","contribution":"Author of Playboy of the Western World"}, {"name":"Sean O'Casey","contribution":"Irish realist drama"}],"importantWorks":[{"author":"J.M. Synge","works":["The Playboy of the Western World"]}, {"author":"Sean O'Casey","works":["The Shadow of a Gunman", "Juno and the Paycock", "The Plough and the Stars"]}],"ugcNetPoints":["W.B. Yeats is the undisputed leader", "Abbey Theatre founded in 1904", "Playboy riots in 1907", "Connected to Irish independence struggle"],"quickRevision":["Yeats", "Abbey Theatre", "Synge", "O'Casey", "1904"],"flashcards":[{"front":"Irish Dramatic Movement key fact?","back":"Yeats"}],"memoryTricks":["YASO = Yeats, Abbey, Synge, O'Casey"],"mcqs":{"easy":[{"question":"What is another name for the Irish Dramatic Movement?","options":["Irish Literary Revival", "Irish Renaissance", "Celtic Twilight", "Irish Folk Theatre"],"answer":"Irish Literary Revival","explanation":"Also called the Irish Literary Revival or Celtic Twilight."}, {"question":"Who was the leader of the Irish Dramatic Movement?","options":["W.B. Yeats", "Lady Gregory", "J.M. Synge", "Sean O'Casey"],"answer":"W.B. Yeats","explanation":"W.B. Yeats was the central leader."}],"medium":[{"question":"When was the Abbey Theatre founded?","options":["1904", "1899", "1907", "1910"],"answer":"1904","explanation":"The Abbey Theatre was established in 1904."}, {"question":"Which Synge play caused riots at the Abbey?","options":["The Playboy of the Western World", "The Well of the Saints", "Riders to the Sea", "Deirdre of the Sorrows"],"answer":"The Playboy of the Western World","explanation":"The Playboy provoked riots in 1907."}],"hard":[{"question":"What major event occurred at the Abbey Theatre in 1907?","options":["The Playboy riots", "Yeats's retirement", "Synge's death", "Irish independence"],"answer":"The Playboy riots","explanation":"The Playboy riots in 1907 were a watershed moment for Irish theatre."}]}},
+
+            "theatreOfCruelty": {"chapterTitle":"Theatre of Cruelty","overview":"The Theatre of Cruelty was developed by Antonin Artaud as a revolutionary form of theatre that would shock audiences into confronting deeper psychological realities by rejecting text-based theatre in favour of sensory experience.","historicalBackground":"Artaud outlined his theory in The Theatre and Its Double (1938), a manifesto that rejected intellectual theatre. His ideas profoundly influenced twentieth-century experimental theatre.","chronology":["1935: Les Cenci production", "1938: The Theatre and Its Double published", "1960s: Artaud's influence on experimental theatre grows"],"keyFeatures":["Physicality", "Sensory stimulation", "Ritualistic elements", "Symbolism", "Non-verbal communication"],"majorAuthors":[{"name":"Antonin Artaud","contribution":"Founder and theorist"}, {"name":"Roger Blin","contribution":"Collaborator"}, {"name":"Jerzy Grotowski","contribution":"Influenced practitioner"}, {"name":"Peter Brook","contribution":"Influenced practitioner"}],"importantWorks":[{"author":"Antonin Artaud","works":["The Theatre and Its Double", "Les Cenci"]}],"ugcNetPoints":["Founder: Antonin Artaud", "1938: The Theatre and Its Double is the foundational manifesto", "Cruelty = intensity and necessity, not literal violence", "Seeks to shock audience into psychological awakening"],"quickRevision":["Artaud", "Cruelty", "Intensity", "Ritual", "1938"],"flashcards":[{"front":"Theatre of Cruelty key fact?","back":"Artaud"}],"memoryTricks":["ARCIS = Artaud, Ritual, Cruelty, Intensity, Sensory"],"mcqs":{"easy":[{"question":"Who founded Theatre of Cruelty?","options":["Antonin Artaud", "Peter Brook", "Jerzy Grotowski", "Roger Blin"],"answer":"Antonin Artaud","explanation":"Antonin Artaud developed Theatre of Cruelty."}, {"question":"What is the key work outlining Theatre of Cruelty?","options":["The Theatre and Its Double", "Les Cenci", "The Empty Space", "Towards a Poor Theatre"],"answer":"The Theatre and Its Double","explanation":"The Theatre and Its Double (1938) is the foundational manifesto."}],"medium":[{"question":"In what year was The Theatre and Its Double published?","options":["1938", "1945", "1950", "1960"],"answer":"1938","explanation":"Published in 1938."}, {"question":"Which practitioner developed Poor Theatre based on Artaud?","options":["Jerzy Grotowski", "Peter Brook", "Robert Wilson", "Bertolt Brecht"],"answer":"Jerzy Grotowski","explanation":"Grotowski developed Poor Theatre based on Artaud's theories."}],"hard":[{"question":"What does cruelty in Theatre of Cruelty refer to?","options":["Intensity and necessity, not literal violence", "Emotional pain", "Shocking violence", "Psychological torture"],"answer":"Intensity and necessity, not literal violence","explanation":"Cruelty for Artaud means intensity and inevitability, not actual violence."}]}},
+
+            "dadaism": {"chapterTitle":"Dadaism","overview":"Dadaism was an avant-garde literary and artistic movement that emerged during World War I. It rejected traditional artistic values, logic, reason, and conventional aesthetics, embracing absurdity, chaos, and nonsense.","historicalBackground":"Dadaism originated in Zurich, Switzerland during World War I and spread to Berlin, Paris, and New York. It developed as a reaction against the rationality many artists believed had contributed to the war.","chronology":["1916: Dada founded in Zurich", "1916: Cabaret Voltaire established", "1918: Tristan Tzara's Dada Manifesto", "1920s: Spread across Europe", "1924: Influence shifts toward Surrealism"],"keyFeatures":["Absurdity", "Anti-art", "Nonsense language", "Sound poetry", "Collage and montage", "Performance art"],"majorAuthors":[{"name":"Tristan Tzara","contribution":"Principal theorist"}, {"name":"Hugo Ball","contribution":"Inventor of sound poetry"}, {"name":"Richard Huelsenbeck","contribution":"German Dadaist"}, {"name":"Marcel Duchamp","contribution":"Anti-art experiments"}],"importantWorks":[{"author":"Tristan Tzara","works":["Dada Manifesto"]}, {"author":"Hugo Ball","works":["Karawane"]}],"ugcNetPoints":["Origin: Zurich, Switzerland", "Founded during WWI", "Hugo Ball invented sound poetry", "Tristan Tzara = chief theorist", "Influenced Surrealism"],"quickRevision":["Zurich", "Tzara", "Hugo Ball", "Sound Poetry", "Anti-Art"],"flashcards":[{"front":"Dadaism key fact?","back":"Zurich"}],"memoryTricks":["DADA = Destroying Accepted Definitions of Art"],"mcqs":{"easy":[{"question":"Where was Dadaism founded?","options":["Zurich", "Berlin", "Paris", "New York"],"answer":"Zurich","explanation":"Dadaism originated in Zurich, Switzerland in 1916."}, {"question":"Who was the chief theorist of Dadaism?","options":["Tristan Tzara", "Hugo Ball", "Marcel Duchamp", "Richard Huelsenbeck"],"answer":"Tristan Tzara","explanation":"Tristan Tzara was the principal theorist of Dadaism."}],"medium":[{"question":"Who invented sound poetry in Dada?","options":["Hugo Ball", "Tristan Tzara", "Marcel Duchamp", "Richard Huelsenbeck"],"answer":"Hugo Ball","explanation":"Hugo Ball is credited with inventing sound poetry."}, {"question":"In what year was the Dada Manifesto published?","options":["1918", "1916", "1920", "1924"],"answer":"1918","explanation":"Tristan Tzara published the Dada Manifesto in 1918."}],"hard":[{"question":"Which movement was directly influenced by Dadaism?","options":["Surrealism", "Expressionism", "Futurism", "Cubism"],"answer":"Surrealism","explanation":"Dadaism's influence shifted toward Surrealism in the 1920s."}]}},
+
+            "harlemRenaissance": {"chapterTitle":"Harlem Renaissance","overview":"The Harlem Renaissance was an African American cultural, literary, artistic, and intellectual movement that flourished during the 1920s in Harlem, New York, marking a major awakening of Black cultural identity.","historicalBackground":"Often called the New Negro Movement, the Harlem Renaissance emerged after World War I and celebrated African American culture while challenging racial stereotypes and discrimination.","chronology":["1918: Early beginnings", "1920s: Peak of the Harlem Renaissance", "1925: The New Negro anthology published", "1930s: Movement declines", "1950s-1960s: Influences Civil Rights Movement"],"keyFeatures":["African American identity", "Cultural pride", "Jazz influence", "Political awareness", "Folk traditions", "Racial consciousness"],"majorAuthors":[{"name":"Langston Hughes","contribution":"Leading poet"}, {"name":"Zora Neale Hurston","contribution":"Novelist and folklorist"}, {"name":"Claude McKay","contribution":"Poet and novelist"}, {"name":"Countee Cullen","contribution":"Poet"}, {"name":"Jean Toomer","contribution":"Modernist writer"}],"importantWorks":[{"author":"Langston Hughes","works":["The Weary Blues"]}, {"author":"Zora Neale Hurston","works":["Their Eyes Were Watching God"]}, {"author":"Jean Toomer","works":["Cane"]}],"ugcNetPoints":["Also called New Negro Movement", "Center: Harlem, New York", "Langston Hughes = leading voice", "Strong Jazz influence"],"quickRevision":["1920s", "Harlem", "Langston Hughes", "Jazz", "Black Identity"],"flashcards":[{"front":"Harlem Renaissance key fact?","back":"1920s"}],"memoryTricks":["HARLEM = Heritage, Art, Race, Literature, Expression, Music"],"mcqs":{"easy":[{"question":"In what decade did the Harlem Renaissance flourish?","options":["1920s", "1930s", "1910s", "1940s"],"answer":"1920s","explanation":"The Harlem Renaissance flourished during the 1920s."}, {"question":"Who was the leading poet of the Harlem Renaissance?","options":["Langston Hughes", "Claude McKay", "Countee Cullen", "Jean Toomer"],"answer":"Langston Hughes","explanation":"Langston Hughes was the leading voice of the Harlem Renaissance."}],"medium":[{"question":"What was another name for the Harlem Renaissance?","options":["New Negro Movement", "Black Arts Movement", "Civil Rights Era", "Jazz Age"],"answer":"New Negro Movement","explanation":"The Harlem Renaissance is often called the New Negro Movement."}, {"question":"Which author wrote Their Eyes Were Watching God?","options":["Zora Neale Hurston", "Langston Hughes", "Claude McKay", "Countee Cullen"],"answer":"Zora Neale Hurston","explanation":"Zora Neale Hurston wrote Their Eyes Were Watching God."}],"hard":[{"question":"Which literary work is most associated with Jean Toomer?","options":["Cane", "The Weary Blues", "Their Eyes Were Watching God", "If We Must Die"],"answer":"Cane","explanation":"Jean Toomer's modernist work Cane is a key Harlem Renaissance text."}]}},
+
+            "lostGeneration": {"chapterTitle":"Lost Generation","overview":"The Lost Generation refers to writers who came of age during or immediately after World War I. Their works express disillusionment, alienation, and dissatisfaction with traditional values following the devastation of war.","historicalBackground":"The term was coined by Gertrude Stein and popularized by Ernest Hemingway. Many Lost Generation writers lived in Paris during the 1920s and explored themes of aimlessness and moral uncertainty.","chronology":["1914-1918: World War I", "1920s: Paris expatriate community", "1925: The Great Gatsby published", "1926: The Sun Also Rises published", "1930s: Movement declines"],"keyFeatures":["Disillusionment", "Alienation", "War trauma", "Expatriate experience", "Critique of materialism", "Modernist experimentation"],"majorAuthors":[{"name":"Ernest Hemingway","contribution":"Representative novelist"}, {"name":"F. Scott Fitzgerald","contribution":"Jazz Age novelist"}, {"name":"Gertrude Stein","contribution":"Coined the term"}, {"name":"T.S. Eliot","contribution":"Modernist poet"}, {"name":"Ezra Pound","contribution":"Modernist critic"}],"importantWorks":[{"author":"Ernest Hemingway","works":["The Sun Also Rises", "A Farewell to Arms"]}, {"author":"F. Scott Fitzgerald","works":["The Great Gatsby"]}, {"author":"T.S. Eliot","works":["The Waste Land"]}],"ugcNetPoints":["Gertrude Stein coined the term", "Hemingway popularized it", "Post-WWI disillusionment", "Paris expatriates"],"quickRevision":["Stein", "Hemingway", "Fitzgerald", "WWI", "Paris"],"flashcards":[{"front":"Lost Generation key fact?","back":"Stein"}],"memoryTricks":["LOST = Life Overshadowed by Shock and Trauma"],"mcqs":{"easy":[{"question":"Who coined the term Lost Generation?","options":["Gertrude Stein", "Ernest Hemingway", "F. Scott Fitzgerald", "T.S. Eliot"],"answer":"Gertrude Stein","explanation":"Gertrude Stein coined the term Lost Generation."}, {"question":"What major historical event shaped the Lost Generation?","options":["World War I", "World War II", "The Great Depression", "The Russian Revolution"],"answer":"World War I","explanation":"The Lost Generation came of age during or just after WWI."}],"medium":[{"question":"Which novel is Hemingway's masterpiece of the Lost Generation?","options":["The Sun Also Rises", "A Farewell to Arms", "For Whom the Bell Tolls", "The Old Man and the Sea"],"answer":"The Sun Also Rises","explanation":"The Sun Also Rises is Hemingway's most representative Lost Generation novel."}, {"question":"Where did many Lost Generation writers live in the 1920s?","options":["Paris", "London", "Berlin", "Rome"],"answer":"Paris","explanation":"Many Lost Generation writers lived in Paris as expatriates during the 1920s."}],"hard":[{"question":"Which T.S. Eliot poem epitomizes Lost Generation disillusionment?","options":["The Waste Land", "Prufrock", "Four Quartets", "Ash Wednesday"],"answer":"The Waste Land","explanation":"The Waste Land captures the spiritual emptiness and disillusionment of the Lost Generation."}]}},
+
+            "existentialism": {"chapterTitle":"Existentialism","overview":"Existentialism is a philosophical and literary movement that focuses on individual existence, freedom, responsibility, and the search for meaning in an apparently indifferent or absurd universe.","historicalBackground":"Existentialism emerged during the nineteenth and twentieth centuries. Søren Kierkegaard is considered the father of Existentialism. The movement developed through the works of Sartre, Camus, Heidegger, and de Beauvoir.","chronology":["1813: Birth of Søren Kierkegaard", "1843: Fear and Trembling published", "1942: Camus publishes The Stranger", "1943: Sartre publishes Being and Nothingness", "1944: No Exit performed"],"keyFeatures":["Individual freedom", "Choice and responsibility", "Absurdity", "Alienation", "Anxiety and angst", "Authenticity"],"majorAuthors":[{"name":"Søren Kierkegaard","contribution":"Father of Existentialism"}, {"name":"Jean-Paul Sartre","contribution":"Existence precedes essence"}, {"name":"Albert Camus","contribution":"Philosophy of the absurd"}, {"name":"Simone de Beauvoir","contribution":"Existentialist feminist"}, {"name":"Franz Kafka","contribution":"Existential alienation"}],"importantWorks":[{"author":"Jean-Paul Sartre","works":["Nausea", "No Exit", "Being and Nothingness"]}, {"author":"Albert Camus","works":["The Stranger", "The Myth of Sisyphus"]}, {"author":"Franz Kafka","works":["The Trial", "The Metamorphosis"]}],"ugcNetPoints":["Kierkegaard = Father of Existentialism", "Sartre = Existence precedes essence", "Camus = Absurdism", "Kafka = Alienation"],"quickRevision":["Kierkegaard", "Sartre", "Camus", "Freedom", "Absurdity"],"flashcards":[{"front":"Existentialism key fact?","back":"Kierkegaard"}],"memoryTricks":["EXIST = Experience, Choice, Isolation, Search, Truth"],"mcqs":{"easy":[{"question":"Who is considered the father of Existentialism?","options":["Søren Kierkegaard", "Jean-Paul Sartre", "Albert Camus", "Martin Heidegger"],"answer":"Søren Kierkegaard","explanation":"Søren Kierkegaard is generally considered the father of Existentialism."}, {"question":"What is Albert Camus's philosophical concept?","options":["Absurdism", "Being and Nothingness", "Phenomenology", "Dialectics"],"answer":"Absurdism","explanation":"Albert Camus developed the philosophy of the absurd."}],"medium":[{"question":"Which Sartre work is a play about Hell?","options":["No Exit", "Nausea", "Being and Nothingness", "The Flies"],"answer":"No Exit","explanation":"No Exit is Sartre's famous existentialist play set in Hell."}, {"question":"What is Sartre's central existentialist dictum?","options":["Existence precedes essence", "Being and becoming", "The will to power", "Good faith"],"answer":"Existence precedes essence","explanation":"Sartre's famous dictum is that existence precedes essence."}],"hard":[{"question":"Which Kafka work best exemplifies existential alienation?","options":["The Metamorphosis", "The Trial", "The Castle", "In the Penal Colony"],"answer":"The Metamorphosis","explanation":"The Metamorphosis is a classic exploration of existential alienation and absurdity."}]}},
+
+            "beatGeneration": {"chapterTitle":"Beat Generation","overview":"The Beat Generation was a post-World War II American literary movement that rejected mainstream social values, consumerism, conformity, and materialism, seeking spiritual freedom and authentic experience.","historicalBackground":"The movement emerged during the 1950s in the United States. Jack Kerouac coined the term Beat Generation in 1948. The Beats were influenced by jazz, Eastern philosophy, and countercultural lifestyles.","chronology":["1948: Kerouac coins the term Beat Generation", "1955: Ginsberg reads Howl at Six Gallery", "1957: On the Road published", "1960s: Influence on hippie counterculture"],"keyFeatures":["Spontaneity", "Anti-conformity", "Road journeys", "Spiritual exploration", "Jazz influence", "Eastern philosophy", "Anti-materialism"],"majorAuthors":[{"name":"Jack Kerouac","contribution":"Founder and theorist"}, {"name":"Allen Ginsberg","contribution":"Leading poet"}, {"name":"William S. Burroughs","contribution":"Experimental novelist"}, {"name":"Gary Snyder","contribution":"Nature and Zen influences"}, {"name":"Lawrence Ferlinghetti","contribution":"Publisher and poet"}],"importantWorks":[{"author":"Jack Kerouac","works":["On the Road", "The Dharma Bums"]}, {"author":"Allen Ginsberg","works":["Howl", "Kaddish"]}, {"author":"William S. Burroughs","works":["Naked Lunch"]}],"ugcNetPoints":["Kerouac coined the term Beat Generation", "Howl = iconic Beat poem", "Jazz influence", "Eastern spirituality", "Counterculture roots"],"quickRevision":["Kerouac", "Ginsberg", "Burroughs", "Jazz", "Road"],"flashcards":[{"front":"Beat Generation key fact?","back":"Kerouac"}],"memoryTricks":["BEAT = Break Every Accepted Tradition"],"mcqs":{"easy":[{"question":"Who coined the term Beat Generation?","options":["Jack Kerouac", "Allen Ginsberg", "William S. Burroughs", "Gary Snyder"],"answer":"Jack Kerouac","explanation":"Jack Kerouac coined the term Beat Generation in 1948."}, {"question":"What is Allen Ginsberg's most famous work?","options":["Howl", "Kaddish", "America", "A Supermarket in California"],"answer":"Howl","explanation":"Howl is Ginsberg's iconic Beat poem."}],"medium":[{"question":"In what year was On the Road published?","options":["1957", "1955", "1960", "1950"],"answer":"1957","explanation":"On the Road was published in 1957."}, {"question":"Which Eastern philosophy influenced the Beat Generation?","options":["Zen Buddhism", "Confucianism", "Taoism", "Hinduism"],"answer":"Zen Buddhism","explanation":"Zen Buddhism was central to Beat spirituality, especially for Kerouac and Snyder."}],"hard":[{"question":"Which countercultural movement was directly influenced by the Beat Generation?","options":["Hippie movement", "Punk movement", "Grunge movement", "New Wave"],"answer":"Hippie movement","explanation":"The Beats directly influenced the hippie movement of the 1960s."}]}},
+
+            "blackArtsMovement": {"chapterTitle":"Black Arts Movement","overview":"The Black Arts Movement was a major African American literary and cultural movement closely connected with the Black Power Movement. It sought to create a distinctly Black aesthetic and use art as a tool for political and social transformation.","historicalBackground":"Emerging during the 1960s, the movement emphasized Black identity, cultural pride, self-determination, and resistance to racism, expanding on the Harlem Renaissance while becoming more overtly political.","chronology":["1965: Movement begins", "1965: Black Power era expands", "1960s-1970s: Peak influence", "1970s: Influence spreads nationally"],"keyFeatures":["Black identity", "Political activism", "Community engagement", "Black aesthetic", "Resistance to racism", "Cultural nationalism"],"majorAuthors":[{"name":"Amiri Baraka","contribution":"Leader of the movement"}, {"name":"Sonia Sanchez","contribution":"Poet and activist"}, {"name":"Nikki Giovanni","contribution":"Major poet"}, {"name":"Maya Angelou","contribution":"Writer and activist"}, {"name":"Haki Madhubuti","contribution":"Black cultural advocate"}],"importantWorks":[{"author":"Amiri Baraka","works":["Dutchman", "Black Magic"]}, {"author":"Maya Angelou","works":["I Know Why the Caged Bird Sings"]}],"ugcNetPoints":["Connected with Black Power Movement", "Amiri Baraka = leader", "Black aesthetic", "Political literature", "Cultural nationalism"],"quickRevision":["Baraka", "Black Power", "Identity", "Activism", "Aesthetic"],"flashcards":[{"front":"Black Arts Movement key fact?","back":"Baraka"}],"memoryTricks":["BLACK = Building Literary Art for Cultural Knowledge"],"mcqs":{"easy":[{"question":"Who was the leader of the Black Arts Movement?","options":["Amiri Baraka", "Maya Angelou", "Nikki Giovanni", "Sonia Sanchez"],"answer":"Amiri Baraka","explanation":"Amiri Baraka was the leader of the Black Arts Movement."}, {"question":"When did the Black Arts Movement begin?","options":["1965", "1960", "1970", "1955"],"answer":"1965","explanation":"The Black Arts Movement began in 1965."}],"medium":[{"question":"What movement was the Black Arts Movement closely connected with?","options":["Black Power Movement", "Civil Rights Movement", "Harlem Renaissance", "Black Nationalism"],"answer":"Black Power Movement","explanation":"The Black Arts Movement was closely connected with the Black Power Movement."}, {"question":"Which work is Amiri Baraka famous for?","options":["Dutchman", "I Know Why the Caged Bird Sings", "Still I Rise", "The Autobiography of Malcolm X"],"answer":"Dutchman","explanation":"Amiri Baraka is famous for his play Dutchman."}],"hard":[{"question":"How does the Black Arts Movement differ from the Harlem Renaissance?","options":["More overtly political", "Less focused on music", "More European influenced", "Less concerned with community"],"answer":"More overtly political","explanation":"The Black Arts Movement was more overtly political than the Harlem Renaissance."}]}}
+        };
+
+        const books = {
+            1: { title: "Schools & Generations", chapters: ["sc","uw","mp","cp","sb"] },
+            2: { title: "Literary Movements", chapters: ["realism","naturalism","symbolism","imagism","surrealism","darkRomanticism","transcendentalism","expressionism","preRaphaeliteMovement","aestheticism","oxfordMovement","impressionism"] },
+            3: { title: "Literary Clubs & Groups", chapters: ["kitCatClub","scriblerusClub","rhymersClub","audenGroup","bloomsburyGroup","blackMountainPoets"] },
+            4: { title: "Dramatic Forms & Movements", chapters: ["comedyOfHumours","masque","sentimentalComedy","commediaDellArte","irishDramaticMovement","theatreOfCruelty"] },
+            5: { title: "20th Century Movements", chapters: ["dadaism","harlemRenaissance","lostGeneration","existentialism","beatGeneration","blackArtsMovement"] }
+        };
+
+        // --- CORE UI ENGINE ---
+        let state = { xp: 0, completedChapters: [], taskProgress: {} };
+        let quizSession = { correct: 0, total: 0, answered: 0, chapterId: null };
+
+        function init() {
+            const saved = localStorage.getItem('netlit_final_v20');
+            if (saved) state = JSON.parse(saved);
+            renderBooks(); updateUI();
+        }
+
+        function save() { localStorage.setItem('netlit_final_v20', JSON.stringify(state)); updateUI(); }
+
+        function updateUI() {
+            document.getElementById('stat-xp').innerText = state.xp;
+            document.getElementById('stat-chapters').innerText = state.completedChapters.length;
+            document.getElementById('prog-xp').innerText = state.xp;
+            document.getElementById('xp-progress').style.width = Math.min((state.xp / 3450) * 100, 100).toFixed(1) + "%";
+            const list = document.getElementById('completed-list'); list.innerHTML = "";
+            state.completedChapters.forEach(t => { let li = document.createElement('li'); li.innerText = "⭐ " + t; list.appendChild(li); });
+        }
+
+        function showScreen(id) {
+            if(id==='revision-view') renderRevisionFeed();
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            window.scrollTo(0,0);
+            // Fix: keep nav highlighted for child screens
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            const navMap = {
+                'dashboard':'nav-dashboard',
+                'books':'nav-books','chapters':'nav-books','reader':'nav-books',
+                'revision-view':'nav-revision-view',
+                'progress':'nav-progress'
+            };
+            if(navMap[id]) document.getElementById(navMap[id]).classList.add('active');
+        }
+
+        function renderBooks() {
+            const grid = document.getElementById('books-grid'); grid.innerHTML = "";
+            Object.keys(books).forEach(k => {
+                const b = books[k];
+                const div = document.createElement('div'); div.className = "book-card";
+                div.innerHTML = `<h3>Book ${k}: ${b.title}</h3><p>${b.chapters.length} Chapters</p>`;
+                div.onclick = () => openBookList(k); grid.appendChild(div);
+            });
+            const total = Object.keys(chapterData).length;
+            const el = document.getElementById('dash-count');
+            if(el) el.innerText = total + ' Chapters ready.';
+        }
+
+        function openBookList(k) {
+            const b = books[k]; document.getElementById('book-title').innerText = b.title;
+            const grid = document.getElementById('chapters-grid'); grid.innerHTML = "";
+            b.chapters.forEach(id => {
+                const div = document.createElement('div'); div.className = "chapter-card";
+                const done = state.completedChapters.includes(chapterData[id].chapterTitle);
+                div.innerHTML = `<h3>${chapterData[id].chapterTitle}</h3><p>${done ? '✅ Mastered' : '📖 In Progress'}</p>`;
+                div.onclick = () => openChapter(id); grid.appendChild(div);
+            });
+            showScreen('chapters');
+        }
+
+        function escAttr(s) {
+            // Escapes strings for safe use inside single-quoted JS onclick attributes
+            return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        }
+
+        function openChapter(id) {
+            const d = chapterData[id]; if(!d) return;
+            const cont = document.getElementById('dynamic-chapter-content'); cont.innerHTML = "";
+
+            // TRACKER RESET
+            document.getElementById('track-read').classList.remove('done');
+            document.getElementById('track-quiz').classList.remove('done');
+            quizSession = { correct: 0, total: 0, answered: 0, chapterId: id };
+
+            // ── Overview ──
+            cont.innerHTML += `<div class="section-block"><h1 style="font-size:1.8rem;margin-bottom:0.8rem">${d.chapterTitle}</h1><p style="font-size:1.05rem;line-height:1.8;">${d.overview}</p></div>`;
+
+            // ── Historical Background ──
+            if(d.historicalBackground) cont.innerHTML += `<div class="section-block"><div class="section-title">📜 Historical Context</div><p style="line-height:1.75">${d.historicalBackground}</p></div>`;
+
+            // ── Key Features (was missing) ──
+            if(d.keyFeatures && d.keyFeatures.length) {
+                let h = `<div class="section-block"><div class="section-title">🔑 Key Features</div><div class="key-features-wrap">`;
+                d.keyFeatures.forEach(f => h += `<span class="feature-tag">${f}</span>`);
+                cont.innerHTML += h + `</div></div>`;
+            }
+
+            // ── Chronology ──
+            if(d.chronology && d.chronology.length) {
+                let h = `<div class="section-block"><div class="section-title">⏳ Chronology</div><div class="timeline-container">`;
+                d.chronology.forEach(item => h += `<div class="timeline-card">${item}</div>`);
+                cont.innerHTML += h + `</div></div>`;
+            }
+
+            // ── Authors ──
+            if(d.majorAuthors && d.majorAuthors.length) {
+                let h = `<div class="section-block"><div class="section-title">✍️ Major Authors</div><div class="author-grid">`;
+                d.majorAuthors.forEach(a => h += `<div class="author-card"><h4 style="margin-bottom:4px">${a.name}</h4><p style="font-size:0.87rem;color:var(--text-light)">${a.contribution || ""}</p></div>`);
+                cont.innerHTML += h + `</div></div>`;
+            }
+
+            // ── Important Works ──
+            if(d.importantWorks && d.importantWorks.length) {
+                let h = `<div class="section-block"><div class="section-title">📚 Important Works</div><table class="works-table"><tr><th>Author</th><th>Works</th></tr>`;
+                d.importantWorks.forEach(row => { h += `<tr><td><strong>${row.author}</strong></td><td>${row.works.join('<br>')}</td></tr>`; });
+                cont.innerHTML += h + `</table></div>`;
+            }
+
+            // ── UGC NET Exam Focus ──
+            if(d.ugcNetPoints && d.ugcNetPoints.length) cont.innerHTML += `<div class="section-block"><div class="section-title">🎯 UGC NET Exam Focus</div>${d.ugcNetPoints.map(p=>`<div class="exam-box">✔ ${p}</div>`).join('')}</div>`;
+
+            // ── Quick Revision (was missing) ──
+            if(d.quickRevision && d.quickRevision.length) {
+                cont.innerHTML += `<div class="section-block"><div class="section-title">⚡ Quick Revision</div><div class="quick-rev">${d.quickRevision.join(' &nbsp;•&nbsp; ')}</div></div>`;
+            }
+
+            // ── Memory Tricks (was missing) ──
+            if(d.memoryTricks && d.memoryTricks.length) {
+                cont.innerHTML += `<div class="section-block"><div class="section-title">🧠 Memory Tricks</div>${d.memoryTricks.map(t=>`<div class="memory-trick">💡 ${t}</div>`).join('')}</div>`;
+            }
+
+            // ── Read confirmation button ──
+            const p = state.taskProgress[id] || { read: false, quiz: false };
+            cont.innerHTML += `<button class="btn btn-task" ${p.read?'disabled':''} onclick="completeTask('${id}','read',50)">${p.read ? '✅ Notes Confirmed' : '📖 Confirm Notes Read  (+50 XP)'}</button>`;
+
+            // ── Quiz (fixed: apostrophe escaping + difficulty labels) ──
+            const mcqs = d.mcqs ? [...(d.mcqs.easy || []), ...(d.mcqs.medium || []), ...(d.mcqs.hard || [])] : [];
+            quizSession.total = mcqs.length;
+            if(mcqs.length) {
+                const easyLen = (d.mcqs.easy || []).length;
+                const medLen  = (d.mcqs.medium || []).length;
+                let qz = `<div class="section-block"><div class="section-title">✏️ Comprehensive Quiz</div><div class="embedded-module">`;
+                mcqs.forEach((q, i) => {
+                    const diff  = i < easyLen ? '🟢 Easy' : i < easyLen + medLen ? '🟡 Medium' : '🔴 Hard';
+                    qz += `<div style="margin-bottom:1.8rem;padding-bottom:1.2rem;border-bottom:1px solid #f1f5f9">`;
+                    qz += `<span class="diff-label" style="color:var(--text-light)">${diff}</span>`;
+                    qz += `<p style="font-weight:600;margin-bottom:8px">Q${i+1}: ${q.question}</p>`;
+                    // Fix: escape apostrophes and special chars in onclick attributes
+                    q.options.forEach(o => {
+                        const eO = escAttr(o);
+                        const eA = escAttr(q.answer);
+                        const eE = escAttr(q.explanation || '');
+                        qz += `<button class="quiz-option" onclick="handleQuizAnswer(this,'${eO}','${eA}','${eE}')">${o}</button>`;
+                    });
+                    qz += `<div class="explanation-text"></div></div>`;
+                });
+                qz += `<div id="quiz-summary-box" class="quiz-summary-box"><div class="result-perc" id="res-perc">0%</div><div id="res-stats" style="margin-bottom:12px"></div><button class="btn btn-primary" onclick="openChapter('${id}')" style="margin-top:10px">🔁 Retry Quiz</button></div></div></div>`;
+                cont.innerHTML += qz;
+            }
+
+            updateTrackerUI(id); showScreen('reader');
+        }
+
+        function handleQuizAnswer(btn, sel, ans, expl) {
+            const p = btn.parentElement; const bts = p.querySelectorAll('button'); const ex = p.querySelector('.explanation-text');
+            bts.forEach(b => b.disabled = true); quizSession.answered++;
+            if(sel === ans) { btn.classList.add('correct'); quizSession.correct++; } 
+            else { btn.classList.add('wrong'); bts.forEach(b => {if(b.innerText===ans) b.classList.add('correct');}); }
+            if(expl && expl !== 'undefined') { ex.innerText = "Guide: " + expl; ex.style.display = "block"; }
+            if(quizSession.answered === quizSession.total) showResults();
+        }
+
+        function showResults() {
+            if(!quizSession.total) return; // Fix: guard against division by zero
+            const box = document.getElementById('quiz-summary-box');
+            const perc = Math.round((quizSession.correct / quizSession.total) * 100);
+            const emoji = perc >= 90 ? '🏆' : perc >= 70 ? '🎉' : '📚';
+            box.style.display = "block";
+            document.getElementById('res-perc').innerText = emoji + ' ' + perc + "%";
+            document.getElementById('res-stats').innerText = `Correct: ${quizSession.correct} / ${quizSession.total}  |  Incorrect: ${quizSession.total - quizSession.correct}`;
+            if(perc >= 70) {
+                let xp = 50; if(perc >= 90) xp = 100; else if(perc >= 80) xp = 75;
+                completeTask(quizSession.chapterId, 'quiz', xp);
+            }
+        }
+
+        function completeTask(id, t, xp) {
+            if(!state.taskProgress[id]) state.taskProgress[id] = { read:false, quiz:false };
+            if(state.taskProgress[id][t]) return;
+            state.taskProgress[id][t] = true; state.xp += xp; save(); updateTrackerUI(id);
+        }
+
+        function updateTrackerUI(id) {
+            const p = state.taskProgress[id] || { read:false, quiz:false };
+            if(p.read) document.getElementById('track-read').classList.add('done');
+            if(p.quiz) document.getElementById('track-quiz').classList.add('done');
+            const title = chapterData[id].chapterTitle;
+            if(p.read && p.quiz && !state.completedChapters.includes(title)) {
+                state.completedChapters.push(title); save();
+            }
+        }
+
+        function renderRevisionFeed() {
+            const cont = document.getElementById('revision-container'); cont.innerHTML = "";
+            Object.keys(chapterData).forEach(id => {
+                const d = chapterData[id];
+                cont.innerHTML += `<div class="revision-card-body" style="margin-bottom:1rem; background:white; padding:1.5rem; border-radius:12px; border-left:5px solid var(--accent);">
+                <h3>${d.chapterTitle}</h3>
+                <p><strong>Quick Revision:</strong> ${(d.quickRevision||[]).join(' | ') || d.overview || ''}</p>
+                <p><strong>UGC NET:</strong> ${(d.ugcNetPoints||[]).slice(0,3).join(' | ')}</p>
+                </div>`;
+            });
+        }
+
+        function handleSearch(q) {
+            const grid = document.getElementById('search-results-grid');
+            if(!q.trim()) { showScreen('dashboard'); return; }
+            grid.innerHTML = ""; const lowQ = q.toLowerCase(); let count = 0;
+            Object.keys(chapterData).forEach(id => {
+                const d = chapterData[id]; let reason = "";
+                if(d.chapterTitle.toLowerCase().includes(lowQ))                                        reason = "Title";
+                else if((d.majorAuthors||[]).some(a => a.name.toLowerCase().includes(lowQ)))          reason = "Author";
+                else if((d.ugcNetPoints||[]).some(p => p.toLowerCase().includes(lowQ)))               reason = "Exam Point";
+                else if((d.importantWorks||[]).some(w => w.works.some(wk => wk.toLowerCase().includes(lowQ)))) reason = "Work";
+                else if(d.overview.toLowerCase().includes(lowQ))                                       reason = "Overview";
+                else if(d.historicalBackground && d.historicalBackground.toLowerCase().includes(lowQ)) reason = "Context";
+                if(reason) {
+                    grid.innerHTML += `<div class="search-result-card" onclick="openChapter('${id}')"><h3>${d.chapterTitle}</h3><small>🔍 ${reason}</small></div>`;
+                    count++;
+                }
+            });
+            if(!count) grid.innerHTML = `<p style="padding:1.5rem;color:var(--text-light);text-align:center">No results found for "<strong>${q}</strong>"</p>`;
+            showScreen('search-results-view');
+        }
+
+        init();
+    </script>
+</body>
+</html>
